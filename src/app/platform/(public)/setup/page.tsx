@@ -12,7 +12,9 @@ export default async function PlatformSetupPage({
 }: {
   searchParams: Promise<{ token?: string }>;
 }) {
-  const { token } = await searchParams;
+  // A link copied from a narrow server console can pick up spaces or line breaks where it
+  // wrapped; the token itself only has letters, digits, "-" and "_".
+  const token = (await searchParams).token?.replace(/[^A-Za-z0-9_-]/g, "");
   const setup = token && token.length <= 200 ? await getPlatformSetup(token) : null;
   if (!token || !setup) {
     return (

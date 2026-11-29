@@ -45,7 +45,11 @@ async function main() {
   console.log(
     `\nSet-up link for ${email} (works once, for ${SETUP_LINK_HOURS} hours):\n\n${link}\n`,
   );
-  console.log("Open it on a computer, with your phone and an authenticator app at hand.\n");
+  console.log("Open it on a computer, with your phone and an authenticator app at hand.");
+  console.log(
+    "Copy the whole link: it ends with the characters shown here. Running this command again makes a new link and the old one stops working.\n",
+  );
+  console.log(`Link ends with: …${link.slice(-8)}\n`);
 }
 
 main()

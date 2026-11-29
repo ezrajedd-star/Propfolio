@@ -270,7 +270,8 @@ test("a new platform admin sets up their password and authenticator from the one
   });
   await db.$disconnect();
 
-  await page.goto(`/platform/setup?token=${token}`);
+  // Copied from a narrow server console, the link can pick up a line break where it wrapped.
+  await page.goto(`/platform/setup?token=${token.slice(0, 20)}%0A%20${token.slice(20)}`);
   await expect(page.getByRole("heading", { name: "Welcome, Nina New" })).toBeVisible();
   await expect(page.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible();
   const secret = (await page.locator(".font-mono").innerText()).replace(/\s/g, "");
