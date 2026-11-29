@@ -35,16 +35,21 @@ restart() {  # restart <web|worker> <request-id or empty> <why>
   fi
 }
 
-# 1. Restarts asked for in the console.
-if requests=$(local_curl -H "x-monitoring-token: ${MONITORING_WEBHOOK_TOKEN:-}" "https://$APP_HOST/api/v1/ops/requests" 2>/dev/null); then
+# Is the web app answering at all? (The plain health check needs no token.)
+if local_curl "https://$APP_HOST/api/health" >/dev/null 2>&1; then
   echo "0" > "$STATE_DIR/web-fails"
-  while read -r id kind; do
-    [[ -n "$id" ]] || continue
-    case "$kind" in
-      RESTART_WEB) restart web "$id" "asked for in the console" ;;
-      RESTART_WORKER) restart worker "$id" "asked for in the console" ;;
-    esac
-  done < <(printf '%s' "$requests" | grep -o '"id":"[0-9a-f-]*","kind":"[A-Z_]*"' | sed 's/"id":"\([^"]*\)","kind":"\([^"]*\)"/\1 \2/')
+  # 1. Restarts asked for in the console (needs the monitoring token).
+  if requests=$(local_curl -H "x-monitoring-token: ${MONITORING_WEBHOOK_TOKEN:-}" "https://$APP_HOST/api/v1/ops/requests" 2>/dev/null); then
+    while read -r id kind; do
+      [[ -n "$id" ]] || continue
+      case "$kind" in
+        RESTART_WEB) restart web "$id" "asked for in the console" ;;
+        RESTART_WORKER) restart worker "$id" "asked for in the console" ;;
+      esac
+    done < <(printf '%s' "$requests" | grep -o '"id":"[0-9a-f-]*","kind":"[A-Z_]*"' | sed 's/"id":"\([^"]*\)","kind":"\([^"]*\)"/\1 \2/')
+  else
+    log "can't read restart requests (is MONITORING_WEBHOOK_TOKEN set? run deploy/update.sh)"
+  fi
   # 3. Background jobs stopped while the app answers.
   if ! local_curl "https://$APP_HOST/api/health?deep=1" >/dev/null 2>&1; then
     restart worker "" "background jobs stopped checking in"

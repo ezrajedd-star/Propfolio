@@ -45,6 +45,12 @@ taken=null
 secs=$(( $(date +%s) - START ))
 prob_json=null
 [[ -n "$problem" ]] && prob_json="\"$(json_escape "$problem")\""
-ops_post restore-check "{\"backupFile\":\"$file\",\"backupTakenAt\":$taken,\"tableCounts\":$counts,\"durationSeconds\":$secs,\"problem\":$prob_json}"
+reported=yes
+ops_post restore-check "{\"backupFile\":\"$file\",\"backupTakenAt\":$taken,\"tableCounts\":$counts,\"durationSeconds\":$secs,\"problem\":$prob_json}" || reported=no
 if [[ -n "$problem" ]]; then echo "$(date -u +%FT%TZ) restore check FAILED: $problem"; exit 1; fi
 echo "$(date -u +%FT%TZ) restore check ok: $file restored in ${secs}s"
+if [[ "$reported" == no ]]; then
+  echo "BUT the result couldn't be sent to Propfolio (no email, not on System health)."
+  echo "Fix: sudo bash $DEPLOY_DIR/update.sh   (it adds the missing MONITORING_WEBHOOK_TOKEN), then run this again."
+  exit 2
+fi

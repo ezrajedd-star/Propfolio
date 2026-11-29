@@ -102,6 +102,12 @@ describe("server scripts", () => {
     expect(w).not.toMatch(/down -v|rm -rf|dropdb|volume rm|prune/);
   });
 
+  it("the watchdog decides 'down' from the plain health check, never from a refused token", () => {
+    const w = read("deploy/watchdog.sh");
+    expect(w).toMatch(/^if local_curl "https:\/\/\$APP_HOST\/api\/health" /m);
+    expect(w).not.toMatch(/^if requests=/m);
+  });
+
   it("the restore check never touches the live database", () => {
     const r = read("deploy/restore-check.sh");
     expect(r).not.toMatch(/docker compose exec|dropdb|propfolio_pgdata/);
