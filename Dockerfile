@@ -2,7 +2,7 @@
 # Propfolio — one image per role: the web app, and the worker (also used for migrations and
 # the demo seed). Nothing calls pnpm at runtime; the tools run straight from node_modules.
 
-FROM node:26.13.0-bookworm-slim AS base
+FROM node:26.13.1-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
 # Node 25+ no longer ships Corepack, so pnpm is installed with npm, pinned to package.json's
 # "packageManager" version.
