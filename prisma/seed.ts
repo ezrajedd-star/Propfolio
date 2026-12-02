@@ -75,8 +75,9 @@ function seedUsers() {
     ] as const) {
       await db.account.upsert({
         where: { id },
-        create: { id, name },
-        update: { status: "ACTIVE" },
+        // The demo companies have teams, which is Enterprise.
+        create: { id, name, plan: "ENTERPRISE" },
+        update: { status: "ACTIVE", plan: "ENTERPRISE" },
       });
     }
     const credentials: { email: string; role: Role; password: string }[] = [];

@@ -65,6 +65,8 @@ test.describe("Task tours, adding units, not-found pages", () => {
     await signInAs(page, "admin");
     await page.goto("/units");
     await page.getByRole("link", { name: "Add a building or units" }).click();
+    // "E2E Tower" is also a filter on the Units page: wait for the buildings page first.
+    await expect(page).toHaveURL(/\/settings\/buildings$/);
     await page.getByRole("link", { name: "E2E Tower" }).click();
     await page.getByRole("button", { name: "Add several units" }).click();
     const dialog = page.getByRole("dialog");

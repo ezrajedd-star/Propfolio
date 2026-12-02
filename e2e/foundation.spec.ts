@@ -14,7 +14,7 @@ test.describe("Phase 1 acceptance", () => {
     await signInAs(page, "admin");
     await page.getByRole("link", { name: "Settings" }).click();
     await page.getByRole("link", { name: /Users/ }).click();
-    await expect(page.getByTestId("seats")).toContainText("4 of 5 users");
+    await expect(page.getByTestId("seats")).toContainText("4 of 50 users");
     await page.getByRole("button", { name: "Invite someone" }).click();
 
     const dialog = page.getByRole("dialog");
@@ -25,7 +25,7 @@ test.describe("Phase 1 acceptance", () => {
     const link = (await dialog.getByTestId("invite-link").textContent())!.trim();
     await dialog.getByRole("button", { name: "Done" }).click();
     await expect(page.getByText("nina.new@e2e.test")).toBeVisible();
-    await expect(page.getByTestId("seats")).toContainText("5 of 5 users");
+    await expect(page.getByTestId("seats")).toContainText("5 of 50 users");
 
     // The invited person opens the link in their own browser and chooses their own password.
     const context = await browser.newContext();

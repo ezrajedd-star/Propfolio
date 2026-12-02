@@ -23,7 +23,7 @@ import { GRACE_DAYS } from "@/domain/subscription/subscription";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Propfolio plans: Free, Pro and Premium, in Philippine pesos. Lease management for Philippine lessors.",
+    "Propfolio plans: Free, Pro and Premium in Philippine pesos, and Enterprise for teams. Lease management for Philippine lessors.",
 };
 
 /** On every plan (from the brief): what Free already includes. */
@@ -69,7 +69,7 @@ export default function PricingPage() {
 
       <Section eyebrow="Compare" title="Everything, side by side.">
         <div className="relative overflow-x-auto rounded-2xl border">
-          <table className="w-full min-w-[560px] text-left">
+          <table className="w-full min-w-[680px] text-left">
             <caption className="sr-only">What each plan includes</caption>
             <thead className="bg-muted/50">
               <tr>
@@ -79,8 +79,10 @@ export default function PricingPage() {
                 {PLANS.map((p) => (
                   <th key={p} scope="col" className="p-4 text-center font-semibold">
                     {PLAN_CONFIG[p].label}
-                    <span className="text-muted-foreground block text-sm font-normal">
-                      {formatPeso(PLAN_CONFIG[p].pricePerMonth)} a month
+                    <span className="text-muted-foreground block font-normal">
+                      {PLAN_CONFIG[p].pricePerMonth === null
+                        ? "Let's talk"
+                        : `${formatPeso(PLAN_CONFIG[p].pricePerMonth)} a month`}
                     </span>
                   </th>
                 ))}
@@ -93,7 +95,7 @@ export default function PricingPage() {
                 </th>
                 {PLANS.map((p) => (
                   <td key={p} className="p-4 text-center font-semibold">
-                    Up to {PLAN_CONFIG[p].units}
+                    {p === "ENTERPRISE" ? "As many as you need" : `Up to ${PLAN_CONFIG[p].units}`}
                   </td>
                 ))}
               </tr>
@@ -103,7 +105,11 @@ export default function PricingPage() {
                 </th>
                 {PLANS.map((p) => (
                   <td key={p} className="p-4 text-center font-semibold">
-                    {PLAN_CONFIG[p].users === 1 ? "1" : `Up to ${PLAN_CONFIG[p].users}`}
+                    {p === "ENTERPRISE"
+                      ? "Your whole team"
+                      : PLAN_CONFIG[p].users === 1
+                        ? "1"
+                        : `Up to ${PLAN_CONFIG[p].users}`}
                   </td>
                 ))}
               </tr>

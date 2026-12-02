@@ -9,13 +9,14 @@ import { cn } from "@/lib/utils";
 const TAGLINES: Record<PlanName, string> = {
   FREE: "For a few units, free for as long as you like.",
   PRO: "For a growing portfolio, run by one person.",
-  PREMIUM: "For a team, with documents and an audit log.",
+  PREMIUM: "For a bigger portfolio, with documents and an audit log.",
+  ENTERPRISE: "For teams and large portfolios, planned with you.",
 };
 
-/** The three plans, straight from the plan configuration (the numbers the app enforces). */
+/** The plans, straight from the plan configuration (the numbers the app enforces). */
 export function PlanCards({ highlight }: { highlight?: PlanName }) {
   return (
-    <ul className="grid gap-4 md:grid-cols-3">
+    <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {PLANS.map((p) => {
         const c = PLAN_CONFIG[p];
         const featured = p === "PRO";
@@ -36,20 +37,33 @@ export function PlanCards({ highlight }: { highlight?: PlanName }) {
               ) : null}
               <h3 className="text-xl font-semibold">{c.label}</h3>
               <p className="text-muted-foreground mt-1">{TAGLINES[p]}</p>
-              <p className="mt-5 text-4xl font-semibold tracking-tight">
-                {formatPeso(c.pricePerMonth)}
-                <span className="text-muted-foreground text-base font-normal"> a month</span>
-              </p>
-              <p className="text-muted-foreground mt-1">
-                Up to {c.units} units · {c.users === 1 ? "1 user" : `up to ${c.users} users`}
-              </p>
+              {c.pricePerMonth === null ? (
+                <>
+                  <p className="mt-5 text-4xl font-semibold tracking-tight">Let&apos;s talk</p>
+                  <p className="text-muted-foreground mt-1">A plan and price built around you</p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-5 text-4xl font-semibold tracking-tight">
+                    {formatPeso(c.pricePerMonth)}
+                    <span className="text-muted-foreground text-base font-normal"> a month</span>
+                  </p>
+                  <p className="text-muted-foreground mt-1">
+                    Up to {c.units} units · {c.users === 1 ? "1 user" : `up to ${c.users} users`}
+                  </p>
+                </>
+              )}
               <Button
                 asChild
                 className="mt-6 w-full"
                 size="lg"
                 variant={featured ? "default" : "outline"}
               >
-                <Link href="/signup">Start free</Link>
+                {c.selfServe || p === "FREE" ? (
+                  <Link href="/signup">Start free</Link>
+                ) : (
+                  <Link href="/contact?plan=enterprise#demo">Talk to us</Link>
+                )}
               </Button>
               <ul className="mt-6 space-y-2">
                 {PLAN_HIGHLIGHTS[p].map((h) => (

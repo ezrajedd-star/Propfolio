@@ -15,6 +15,7 @@ import {
   FAQ,
   HOW_IT_WORKS,
   SEGMENTS,
+  SHOW_ON_SITE,
   STORIES,
   VALUE_PROPOSITION as V,
 } from "@/domain/marketing/content";
@@ -156,35 +157,37 @@ export default function HomePage() {
         </div>
       </Section>
 
-      {/* Customer stories (placeholders until real ones are supplied) */}
-      <Section
-        className="bg-muted/40"
-        eyebrow="Customer stories"
-        title="Lessors who stopped chasing dates."
-      >
-        <div className="grid gap-4 md:grid-cols-3">
-          {STORIES.map((s) => (
-            <figure key={s.slug} className="bg-card flex h-full flex-col rounded-2xl border p-6">
-              <div className="mb-3 flex items-center justify-between">
-                <Quote className="text-primary size-6" aria-hidden />
-                {s.placeholder ? <PlaceholderBadge /> : null}
-              </div>
-              <blockquote className="flex-1 text-lg">{s.quote}</blockquote>
-              <figcaption className="text-muted-foreground mt-4">
-                <span className="text-foreground font-semibold">{s.company}</span>
-                <br />
-                {s.segment}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <Link
-          href="/customers"
-          className="text-primary mt-6 inline-flex min-h-10 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+      {/* Customer stories: hidden until real ones are supplied (SHOW_ON_SITE). */}
+      {SHOW_ON_SITE.customerStories ? (
+        <Section
+          className="bg-muted/40"
+          eyebrow="Customer stories"
+          title="Lessors who stopped chasing dates."
         >
-          Read the stories <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      </Section>
+          <div className="grid gap-4 md:grid-cols-3">
+            {STORIES.map((s) => (
+              <figure key={s.slug} className="bg-card flex h-full flex-col rounded-2xl border p-6">
+                <div className="mb-3 flex items-center justify-between">
+                  <Quote className="text-primary size-6" aria-hidden />
+                  {s.placeholder ? <PlaceholderBadge /> : null}
+                </div>
+                <blockquote className="flex-1 text-lg">{s.quote}</blockquote>
+                <figcaption className="text-muted-foreground mt-4">
+                  <span className="text-foreground font-semibold">{s.company}</span>
+                  <br />
+                  {s.segment}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <Link
+            href="/customers"
+            className="text-primary mt-6 inline-flex min-h-10 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+          >
+            Read the stories <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </Section>
+      ) : null}
 
       {/* Pricing teaser */}
       <Section

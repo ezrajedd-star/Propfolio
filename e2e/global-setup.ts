@@ -31,8 +31,9 @@ export default async function globalSetup() {
     ]);
     await db.account.createMany({
       data: [
-        { id: E2E_ACCOUNT_ID, name: "E2E Leasing Co." },
-        { id: OTHER_ACCOUNT_ID, name: "Other Leasing Inc." },
+        // Enterprise: a team with every feature (teams are Enterprise only).
+        { id: E2E_ACCOUNT_ID, name: "E2E Leasing Co.", plan: "ENTERPRISE" },
+        { id: OTHER_ACCOUNT_ID, name: "Other Leasing Inc.", plan: "ENTERPRISE" },
       ],
     });
     const passwordHash = await hash(PASSWORD);

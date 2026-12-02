@@ -16,7 +16,9 @@ Use these names exactly, so customers can follow along.
   reminders, Reminder emails, Privacy, Import from Excel, Audit log, Propfolio support access,
   Your data (Owner).
 - **Plan**: Free (3 units, 1 person), Pro (₱1,500 a month, 50 units, 1 person), Premium
-  (₱3,500 a month, 200 units, 5 people). New accounts get 30 days of Premium free.
+  (₱3,500 a month, 200 units, 1 person). New accounts get 30 days of Premium free. **Enterprise**
+  is for teams (more than one person) and large portfolios: no list price; offer a call with the
+  founder through the Contact page.
 - **My account**: name, password, two-step sign-in. Owners and User Admins must use two-step
   sign-in.
 - **Help → My requests**: their tickets and our replies.

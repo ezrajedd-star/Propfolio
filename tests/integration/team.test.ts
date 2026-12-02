@@ -133,7 +133,7 @@ describe("invitations", () => {
 
   it("seats: open invitations count; withdrawing one frees its seat", async () => {
     const owner = await makeUser("OWNER");
-    for (let i = 0; i < 3; i++) await makeUser("LEASING_STAFF");
+    for (let i = 0; i < 48; i++) await makeUser("LEASING_STAFF");
     const { link } = await inviteMember(
       owner,
       { email: "fifth@example.test", role: "VIEWER" },
@@ -141,7 +141,7 @@ describe("invitations", () => {
       T0,
       mailbox().deps,
     );
-    expect((await getTeam(owner, T0)).seats).toEqual({ used: 5, limit: 5 });
+    expect((await getTeam(owner, T0)).seats).toEqual({ used: 50, limit: 50 });
     await expect(
       inviteMember(
         owner,

@@ -2,7 +2,12 @@ import type { AccountStatus, Plan } from "@prisma/client";
 
 import { StatusBadge } from "@/components/app/status-badge";
 
-export const PLAN_LABELS: Record<Plan, string> = { FREE: "Free", PRO: "Pro", PREMIUM: "Premium" };
+export const PLAN_LABELS: Record<Plan, string> = {
+  FREE: "Free",
+  PRO: "Pro",
+  PREMIUM: "Premium",
+  ENTERPRISE: "Enterprise",
+};
 
 export function AccountStatusBadge({ status }: { status: AccountStatus }) {
   if (status === "ACTIVE") return <StatusBadge tone="success" label="Active" />;

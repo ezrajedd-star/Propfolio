@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { PlaceholderBadge, Section } from "@/components/marketing/section";
 import { COMPANY } from "@/domain/legal/company";
+import { SHOW_ON_SITE } from "@/domain/marketing/content";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -51,7 +53,7 @@ export default function AboutPage() {
       </section>
 
       <Section>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className={cn("grid gap-6", SHOW_ON_SITE.ourStory && "lg:grid-cols-2")}>
           <div className="rounded-3xl border p-8">
             <h2 className="text-2xl font-semibold">Our mission</h2>
             <p className="text-muted-foreground mt-3 text-lg">
@@ -60,16 +62,18 @@ export default function AboutPage() {
               data safe.
             </p>
           </div>
-          <div className="rounded-3xl border p-8">
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-2xl font-semibold">Our story</h2>
-              <PlaceholderBadge />
+          {SHOW_ON_SITE.ourStory ? (
+            <div className="rounded-3xl border p-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-2xl font-semibold">Our story</h2>
+                <PlaceholderBadge />
+              </div>
+              <p className="text-muted-foreground mt-3 text-lg">
+                [PLACEHOLDER: the founder&apos;s story in a few sentences: the company, the moment a
+                missed renewal cost money, and why Propfolio exists.]
+              </p>
             </div>
-            <p className="text-muted-foreground mt-3 text-lg">
-              [PLACEHOLDER: the founder&apos;s story in a few sentences: the company, the moment a
-              missed renewal cost money, and why Propfolio exists.]
-            </p>
-          </div>
+          ) : null}
         </div>
       </Section>
 
@@ -85,43 +89,47 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section eyebrow="The team" title="The people behind Propfolio.">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {["Founder", "Product and engineering", "Customer success"].map((role) => (
-            <div key={role} className="rounded-2xl border p-6">
-              <div
-                aria-hidden
-                className="bg-primary-soft text-primary flex size-16 items-center justify-center rounded-full text-xl font-semibold"
-              >
-                ?
+      {SHOW_ON_SITE.team ? (
+        <Section eyebrow="The team" title="The people behind Propfolio.">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {["Founder", "Product and engineering", "Customer success"].map((role) => (
+              <div key={role} className="rounded-2xl border p-6">
+                <div
+                  aria-hidden
+                  className="bg-primary-soft text-primary flex size-16 items-center justify-center rounded-full text-xl font-semibold"
+                >
+                  ?
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <h3 className="text-xl font-semibold">[Name]</h3>
+                  <PlaceholderBadge />
+                </div>
+                <p className="text-muted-foreground">{role}</p>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <h3 className="text-xl font-semibold">[Name]</h3>
-                <PlaceholderBadge />
-              </div>
-              <p className="text-muted-foreground">{role}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
-      <Section className="bg-muted/40" title="Company details.">
-        <dl className="bg-card divide-y rounded-2xl border">
-          {(
-            [
-              ["Business name", COMPANY.legalName],
-              ["Registration", COMPANY.registration],
-              ["Address", COMPANY.address],
-              ["Hours", COMPANY.hours],
-            ] as const
-          ).map(([k, v]) => (
-            <div key={k} className="grid gap-1 p-4 sm:grid-cols-3">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="font-medium sm:col-span-2">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+      {SHOW_ON_SITE.companyDetails ? (
+        <Section className="bg-muted/40" title="Company details.">
+          <dl className="bg-card divide-y rounded-2xl border">
+            {(
+              [
+                ["Business name", COMPANY.legalName],
+                ["Registration", COMPANY.registration],
+                ["Address", COMPANY.address],
+                ["Hours", COMPANY.hours],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="grid gap-1 p-4 sm:grid-cols-3">
+                <dt className="text-muted-foreground">{k}</dt>
+                <dd className="font-medium sm:col-span-2">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      ) : null}
 
       <CtaBand />
     </>

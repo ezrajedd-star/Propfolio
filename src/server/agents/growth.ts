@@ -10,7 +10,7 @@ import { runManagedAgent, type RunResult } from "./runner";
  * Everything it proposes goes to the approval inbox; it never sends or posts.
  */
 
-const prices = `Free ${formatPeso(PLAN_CONFIG.FREE.pricePerMonth)}, Pro ${formatPeso(PLAN_CONFIG.PRO.pricePerMonth)} a month, Premium ${formatPeso(PLAN_CONFIG.PREMIUM.pricePerMonth)} a month, 30-day free Premium trial`;
+const prices = `Free ${formatPeso(PLAN_CONFIG.FREE.pricePerMonth!)}, Pro ${formatPeso(PLAN_CONFIG.PRO.pricePerMonth!)} a month, Premium ${formatPeso(PLAN_CONFIG.PREMIUM.pricePerMonth!)} a month, 30-day free Premium trial, Enterprise (teams, larger portfolios) priced after a talk with the founder`;
 
 export function growthDailyTask(today: string): string {
   return [

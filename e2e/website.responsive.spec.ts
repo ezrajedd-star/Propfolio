@@ -5,7 +5,6 @@ const PAGES = [
   "/",
   "/product",
   "/pricing",
-  "/customers",
   "/help",
   "/about",
   "/security",

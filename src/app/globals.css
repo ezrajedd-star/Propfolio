@@ -130,6 +130,10 @@
   --fc-classic-border: var(--border);
   font-size: 0.95rem;
 }
+/* Days from the next or previous month: the theme's light grey is too faint to read (WCAG AA). */
+.pf-calendar .fc-classic-taq {
+  color: var(--muted-foreground);
+}
 .pf-calendar [role="columnheader"] {
   font-weight: 600;
   color: var(--muted-foreground);

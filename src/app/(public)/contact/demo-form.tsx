@@ -16,7 +16,7 @@ import { PORTFOLIO_SIZES, demoRequestSchema, type DemoRequestInput } from "@/sch
 import { requestDemoAction } from "./actions";
 
 /** "Book a demo": a few details, then a plain thank-you. */
-export function DemoForm() {
+export function DemoForm({ message = "" }: { message?: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -28,7 +28,7 @@ export function DemoForm() {
       company: "",
       phone: "",
       units: undefined,
-      message: "",
+      message,
       website: "",
     },
   });

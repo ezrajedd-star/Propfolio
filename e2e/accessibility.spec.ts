@@ -26,7 +26,6 @@ const PUBLIC = [
   "/",
   "/product",
   "/pricing",
-  "/customers",
   "/help",
   "/help/articles",
   "/about",

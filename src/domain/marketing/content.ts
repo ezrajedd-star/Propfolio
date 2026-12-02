@@ -121,7 +121,8 @@ export const FEATURES: Feature[] = [
   {
     key: "teams",
     title: "Your whole team, the right access",
-    summary: "Owner, User Admin, Leasing Staff and a read-only role for property managers.",
+    summary:
+      "On Enterprise: Owner, User Admin, Leasing Staff and a read-only role for property managers.",
     details: [
       "Invite people by email; they set their own password or use Google.",
       "Read-only people never see tenant contact or money details.",
@@ -197,6 +198,11 @@ export const FAQ: FaqItem[] = [
     category: "Getting started",
     q: "Do I need to install anything?",
     a: "No. Propfolio works in your browser on a laptop, tablet or phone.",
+  },
+  {
+    category: "Plans and payments",
+    q: "Can my whole team use Propfolio?",
+    a: "Yes, on Enterprise: each person gets their own sign-in and role, and read-only people never see tenant contact details or money. Enterprise is planned and priced with you; book a call from the Contact page.",
   },
   {
     category: "Plans and payments",
@@ -304,6 +310,23 @@ export const STORIES: CustomerStory[] = [
   },
 ];
 
+/**
+ * Parts of the website that wait for real content before visitors see them. Turn one on (true)
+ * once its placeholders are replaced: the pages, links and sitemap follow.
+ */
+export const SHOW_ON_SITE = {
+  /** The Customers page, and the customer quotes on the home and industry pages. */
+  customerStories: false,
+  /** About us: "Our story". */
+  ourStory: false,
+  /** About us: "The team". */
+  team: false,
+  /** Business name, registration, address and phone (About us and Contact). */
+  companyDetails: false,
+} as const;
+
+const visible = (href: string) => href !== "/customers" || SHOW_ON_SITE.customerStories;
+
 /** The site's main navigation. */
 export const SITE_NAV = [
   { href: "/product", label: "Product" },
@@ -312,10 +335,10 @@ export const SITE_NAV = [
   { href: "/resources", label: "Resources" },
   { href: "/help", label: "Help" },
   { href: "/about", label: "About" },
-] as const;
+].filter((n) => visible(n.href));
 
 /** Footer columns. */
-export const FOOTER_COLUMNS = [
+const ALL_FOOTER_COLUMNS = [
   {
     title: "Product",
     links: [
@@ -361,4 +384,9 @@ export const FOOTER_COLUMNS = [
       { href: "/legal/refunds", label: "Refunds and cancellation" },
     ],
   },
-] as const;
+];
+
+export const FOOTER_COLUMNS = ALL_FOOTER_COLUMNS.map((c) => ({
+  ...c,
+  links: c.links.filter((l) => visible(l.href)),
+}));

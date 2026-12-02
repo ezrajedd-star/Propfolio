@@ -8,7 +8,7 @@ import { FEATURE_ICONS } from "@/components/marketing/feature-icons";
 import { Reveal } from "@/components/marketing/reveal";
 import { PlaceholderBadge, Section } from "@/components/marketing/section";
 import { Button } from "@/components/ui/button";
-import { FEATURES, STORIES } from "@/domain/marketing/content";
+import { FEATURES, SHOW_ON_SITE, STORIES } from "@/domain/marketing/content";
 import { SEGMENT_PAGES } from "@/domain/marketing/pages";
 import { UNIT_TYPE_REMINDER_DEFAULTS } from "@/domain/reminders/config";
 
@@ -127,7 +127,7 @@ export default async function SegmentPage({ params }: { params: Promise<{ segmen
         </div>
       </Section>
 
-      {story ? (
+      {story && SHOW_ON_SITE.customerStories ? (
         <Section>
           <figure className="mx-auto max-w-3xl rounded-3xl border p-8 text-center">
             <div className="flex items-center justify-center gap-3">

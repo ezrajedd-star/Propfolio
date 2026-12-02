@@ -42,7 +42,12 @@ export function manilaPeriods(now: Date): ManilaPeriods {
 
 /** What each paying customer pays a month, summed (list prices; manual annual deals included). */
 export function monthlyRecurringRevenue(plans: readonly PlanName[]): Money {
-  return plans.reduce((sum, p) => sum.plus(PLAN_CONFIG[p].pricePerMonth), money(0));
+  return plans.reduce(
+    (sum, p) =>
+      // Enterprise is priced per customer and billed outside the checkout: not counted here.
+      sum.plus(PLAN_CONFIG[p].pricePerMonth ?? "0"),
+    money(0),
+  );
 }
 
 export type TicketAgeBucket = "under1d" | "1to3d" | "over3d";

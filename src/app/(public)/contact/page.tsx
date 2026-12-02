@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { Section } from "@/components/marketing/section";
 import { COMPANY, isPlaceholder } from "@/domain/legal/company";
+import { SHOW_ON_SITE } from "@/domain/marketing/content";
 import { env } from "@/server/env";
 import { DemoForm } from "./demo-form";
 
@@ -15,23 +16,42 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** How to reach Propfolio, and the "Book a demo" form. */
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string }>;
+}) {
+  const enterprise = (await searchParams).plan === "enterprise";
   const email = env().SUPPORT_EMAIL ?? "[TO SUPPLY: support email (SUPPORT_EMAIL setting)]";
+  const details: [string, React.ReactNode][] = SHOW_ON_SITE.companyDetails
+    ? [
+        ["Business name", COMPANY.legalName],
+        ["Registration", COMPANY.registration],
+      ]
+    : [];
   const rows: [string, React.ReactNode][] = [
-    ["Business name", COMPANY.legalName],
-    ["Registration", COMPANY.registration],
-    [
-      "Email",
-      isPlaceholder(email) ? (
-        email
-      ) : (
-        <a href={`mailto:${email}`} className="text-primary underline underline-offset-4">
-          {email}
-        </a>
-      ),
-    ],
-    ["Phone", COMPANY.phone],
-    ["Address", COMPANY.address],
+    ...details,
+    // Shown once the server has its SUPPORT_EMAIL setting.
+    ...(isPlaceholder(email)
+      ? []
+      : ([
+          [
+            "Email",
+            <a
+              key="email"
+              href={`mailto:${email}`}
+              className="text-primary underline underline-offset-4"
+            >
+              {email}
+            </a>,
+          ],
+        ] as [string, React.ReactNode][])),
+    ...(SHOW_ON_SITE.companyDetails
+      ? ([
+          ["Phone", COMPANY.phone],
+          ["Address", COMPANY.address],
+        ] as [string, React.ReactNode][])
+      : []),
     ["Hours", COMPANY.hours],
   ];
   return (
@@ -49,11 +69,17 @@ export default function ContactPage() {
       <Section className="pt-8">
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
           <div id="demo" className="scroll-mt-24 rounded-3xl border p-6 sm:p-8">
-            <h2 className="text-2xl font-semibold">Book a demo</h2>
+            <h2 className="text-2xl font-semibold">
+              {enterprise ? "Talk to us about Enterprise" : "Book a demo"}
+            </h2>
             <p className="text-muted-foreground mt-1 mb-6">
-              30 minutes on a video call, at a time that suits you.
+              {enterprise
+                ? "Tell us about your team and portfolio. We'll call you to plan it together."
+                : "30 minutes on a video call, at a time that suits you."}
             </p>
-            <DemoForm />
+            <DemoForm
+              message={enterprise ? "I'd like to talk about the Enterprise plan for my team." : ""}
+            />
           </div>
           <div className="space-y-6">
             <div className="bg-primary-soft rounded-3xl p-6">

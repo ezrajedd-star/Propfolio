@@ -293,6 +293,12 @@ export async function extendTrial(
   await asSystem(() =>
     db.$transaction(async (tx) => {
       const before = await lockAccount(tx, accountId);
+      // A trial is Premium: it would take an Enterprise team's access away.
+      if (before.plan === "ENTERPRISE") {
+        throw new ValidationError(
+          "Enterprise accounts don't have trials. Change the plan instead.",
+        );
+      }
       const trialEndsAt = endOfManilaDay(data.trialEndsOn);
       await tx.account.update({ where: { id: accountId }, data: { trialEndsAt, plan: "PREMIUM" } });
       await auditAccount(

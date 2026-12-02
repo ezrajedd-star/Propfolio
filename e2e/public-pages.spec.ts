@@ -13,7 +13,6 @@ const PAGES: [string, string][] = [
   ["/contact", "Contact us"],
   ["/welcome", "Never miss a lease renewal again."],
   ["/product", "Every lease, every peso, every date. In one place."],
-  ["/customers", "Lessors who stopped chasing dates"],
   ["/help", "How can we help?"],
   ["/about", "We built the lease ledger we wished we had"],
   ["/security", "Your tenants trust you. You can trust Propfolio."],

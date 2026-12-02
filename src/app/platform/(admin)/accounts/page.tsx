@@ -22,7 +22,7 @@ import { AccountStatusBadge, PLAN_LABELS, planLabel } from "../account-badges";
 
 export const metadata: Metadata = { title: "Accounts" };
 
-const PLAN_VALUES = ["FREE", "PRO", "PREMIUM"] as const;
+const PLAN_VALUES = ["FREE", "PRO", "PREMIUM", "ENTERPRISE"] as const;
 const STATUS_VALUES = ["ACTIVE", "SUSPENDED", "CLOSED"] as const;
 const STATUS_LABELS = { ACTIVE: "Active", SUSPENDED: "Suspended", CLOSED: "Closed by Owner" };
 const TRIAL_LABELS: Record<TrialFilter, string> = {

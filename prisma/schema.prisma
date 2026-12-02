@@ -40,6 +40,8 @@ enum Plan {
   FREE
   PRO
   PREMIUM
+  /// Agreed with Propfolio after a conversation; set by staff in the console, billed outside the app checkout.
+  ENTERPRISE
 }
 
 /// One customer: a company or person who leases out property. Every business record belongs to

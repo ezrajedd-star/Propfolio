@@ -55,7 +55,7 @@ export const suspendAccountSchema = z.object({
 });
 
 export const changePlanSchema = z.object({
-  plan: z.enum(["FREE", "PRO", "PREMIUM"], { error: "Choose a plan." }),
+  plan: z.enum(["FREE", "PRO", "PREMIUM", "ENTERPRISE"], { error: "Choose a plan." }),
   reason: requiredText(500, "Say why the plan is being changed."),
 });
 

@@ -32,14 +32,17 @@ export async function resetDb() {
     db.$executeRawUnsafe(`ALTER TABLE "AuditLog" ENABLE TRIGGER USER`),
     db.$executeRawUnsafe(`ALTER TABLE "StaffLog" ENABLE TRIGGER USER`),
   ]);
-  await db.account.create({ data: { id: TEST_ACCOUNT_ID, name: "Test Leasing Co." } });
+  // Enterprise: every feature and a team, like the first customer set up by hand.
+  await db.account.create({
+    data: { id: TEST_ACCOUNT_ID, name: "Test Leasing Co.", plan: "ENTERPRISE" },
+  });
   logOutbox.length = 0;
   setTestScope({ kind: "account", accountId: TEST_ACCOUNT_ID });
 }
 
 /** Another customer account, for checking that accounts can't reach each other. */
 export async function makeAccount(name = "Other Leasing Inc."): Promise<string> {
-  const account = await asSystem(() => db.account.create({ data: { name } }));
+  const account = await asSystem(() => db.account.create({ data: { name, plan: "ENTERPRISE" } }));
   return account.id;
 }
 

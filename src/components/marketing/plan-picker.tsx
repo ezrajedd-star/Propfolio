@@ -98,7 +98,7 @@ export function PlanPicker() {
             <p className="mt-2 text-3xl font-semibold">A larger plan</p>
             <p className="text-muted-foreground mt-3">{r.reason}</p>
             <Button asChild size="lg" className="mt-6">
-              <Link href="/contact#demo">Talk to us</Link>
+              <Link href="/contact?plan=enterprise#demo">Talk to us</Link>
             </Button>
           </>
         )}

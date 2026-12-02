@@ -111,7 +111,9 @@ async function daysSinceStart(key: AgentKey, now: Date) {
     : 0;
 }
 
-const PLAN_PRICES = Object.values(PLAN_CONFIG).map((p) => p.pricePerMonth);
+const PLAN_PRICES = Object.values(PLAN_CONFIG)
+  .map((p) => p.pricePerMonth)
+  .filter((p): p is string => p !== null);
 
 export const ACTIONS: AgentAction[] = [
   define({

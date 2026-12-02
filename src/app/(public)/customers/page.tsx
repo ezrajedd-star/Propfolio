@@ -1,9 +1,10 @@
 import { Quote } from "lucide-react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { CtaBand } from "@/components/marketing/cta-band";
 import { PlaceholderBadge, Section } from "@/components/marketing/section";
-import { STORIES } from "@/domain/marketing/content";
+import { SHOW_ON_SITE, STORIES } from "@/domain/marketing/content";
 
 export const metadata: Metadata = {
   title: "Customer stories",
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function CustomersPage() {
+  // Hidden until real customer stories are in (SHOW_ON_SITE in src/domain/marketing/content.ts).
+  if (!SHOW_ON_SITE.customerStories) notFound();
   const anyPlaceholder = STORIES.some((s) => s.placeholder);
   return (
     <>

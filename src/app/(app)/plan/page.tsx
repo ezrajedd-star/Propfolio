@@ -1,5 +1,6 @@
 import { AlertTriangle, Check, Lock, Mail } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { PageHeader } from "@/components/app/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +56,7 @@ function planAction(
   current: PlanName,
   view: View,
 ): { label: string; variant?: "outline" } | null {
-  if (p === "FREE" || !view.canPayOnline) return null;
+  if (p === "FREE" || p === "ENTERPRISE" || !view.canPayOnline) return null;
   const sub = view.subscription;
   if (sub?.status === "PAST_DUE")
     return p === sub.plan
@@ -172,7 +173,7 @@ export default async function PlanPage({
       </Card>
 
       <h2 className="mb-4 text-xl font-semibold">Compare plans</h2>
-      <ul className="mb-10 grid gap-4 md:grid-cols-3">
+      <ul className="mb-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p: PlanName) => {
           const c = PLAN_CONFIG[p];
           const current = p === s.plan;
@@ -184,13 +185,26 @@ export default async function PlanPage({
                     <CardTitle>{c.label}</CardTitle>
                     {current ? <Badge>Your plan</Badge> : null}
                   </div>
-                  <p className="text-2xl font-semibold">
-                    {formatPeso(c.pricePerMonth)}
-                    <span className="text-muted-foreground text-base font-normal"> a month</span>
-                  </p>
-                  <p className="text-muted-foreground">
-                    Up to {c.units} units · {c.users === 1 ? "1 user" : `up to ${c.users} users`}
-                  </p>
+                  {c.pricePerMonth === null ? (
+                    <>
+                      <p className="text-2xl font-semibold">Let&apos;s talk</p>
+                      <p className="text-muted-foreground">For teams and larger portfolios</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-2xl font-semibold">
+                        {formatPeso(c.pricePerMonth)}
+                        <span className="text-muted-foreground text-base font-normal">
+                          {" "}
+                          a month
+                        </span>
+                      </p>
+                      <p className="text-muted-foreground">
+                        Up to {c.units} units ·{" "}
+                        {c.users === 1 ? "1 user" : `up to ${c.users} users`}
+                      </p>
+                    </>
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <ul className="space-y-2">
@@ -201,10 +215,15 @@ export default async function PlanPage({
                       </li>
                     ))}
                   </ul>
+                  {p === "ENTERPRISE" && !current ? (
+                    <Button asChild variant="outline" className="w-full">
+                      <Link href="/contact?plan=enterprise#demo">Talk to us</Link>
+                    </Button>
+                  ) : null}
                   {view
                     ? (() => {
                         const a = planAction(p, s.plan, view);
-                        return a && p !== "FREE" ? (
+                        return a && p !== "FREE" && p !== "ENTERPRISE" ? (
                           <PlanButton plan={p} label={a.label} variant={a.variant} />
                         ) : null;
                       })()

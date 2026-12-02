@@ -19,7 +19,7 @@ test.afterAll(async () => {
   await db.subscription.deleteMany({ where: { accountId: OTHER_ACCOUNT_ID } });
   await db.account.update({
     where: { id: OTHER_ACCOUNT_ID },
-    data: { plan: "PREMIUM", trialEndsAt: null, paidUntil: null },
+    data: { plan: "ENTERPRISE", trialEndsAt: null, paidUntil: null },
   });
   await db.$disconnect();
 });

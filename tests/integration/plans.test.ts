@@ -36,7 +36,7 @@ const DAY = 86_400_000;
 const PDF = new TextEncoder().encode("%PDF-1.7\n1 0 obj << >> endobj\n%%EOF");
 
 async function setAccount(data: {
-  plan?: "FREE" | "PRO" | "PREMIUM";
+  plan?: "FREE" | "PRO" | "PREMIUM" | "ENTERPRISE";
   trialEndsAt?: Date | null;
   paidUntil?: Date | null;
 }) {
@@ -56,11 +56,20 @@ const expectPlanLimit = (p: Promise<unknown>, message?: RegExp) =>
   );
 
 describe("which plan an account is on", () => {
-  it("the first customer (no trial, no payment dates) keeps Premium with no end", async () => {
+  it("an account set up by hand (no trial, no payment dates) keeps its plan with no end", async () => {
     const access = await loadPlanAccess(TEST_ACCOUNT_ID);
-    expect(access).toMatchObject({ plan: "PREMIUM", trial: null, lapsed: false, readOnly: false });
-    expect(access.units.limit).toBe(200);
-    expect(access.users.limit).toBe(5);
+    expect(access).toMatchObject({
+      plan: "ENTERPRISE",
+      trial: null,
+      lapsed: false,
+      readOnly: false,
+    });
+    expect(access.users.limit).toBe(50);
+    await setAccount({ plan: "PREMIUM" });
+    const premium = await loadPlanAccess(TEST_ACCOUNT_ID);
+    expect(premium).toMatchObject({ plan: "PREMIUM", trial: null, lapsed: false });
+    expect(premium.units.limit).toBe(200);
+    expect(premium.users.limit).toBe(1);
   });
 
   it("a running trial is Premium; once it ends the account is on Free and nothing is deleted", async () => {
@@ -77,7 +86,7 @@ describe("which plan an account is on", () => {
   it("every request's session carries the plan as it is now", async () => {
     const owner = await makeUser("OWNER");
     const { token } = await createSession(owner.id, TEST_ACCOUNT_ID, meta);
-    expect((await validateSessionToken(token))?.access.plan).toBe("PREMIUM");
+    expect((await validateSessionToken(token))?.access.plan).toBe("ENTERPRISE");
     await setAccount({ plan: "PRO" });
     expect((await validateSessionToken(token))?.access.plan).toBe("PRO");
   });
@@ -128,19 +137,29 @@ describe("features by plan, checked on the server", () => {
     );
     await expectPlanLimit(
       createUser(free, { name: "New Person", email: "new@example.test", role: "VIEWER" }, meta),
-      /Available on Premium/,
+      /Available on Enterprise/,
     );
     await expectPlanLimit(listAuditLog(free, {}), /Available on Premium/);
   });
 
-  it("Pro: payments and reports work; documents and more users still need Premium", async () => {
+  it("Pro: payments and reports work; documents need Premium and more users Enterprise", async () => {
     const { owner } = await setUp(["101"]);
     await setAccount({ plan: "PRO" });
     const pro = await refreshAccess(owner);
     await expect(runReport(pro, "expiry", { days: 365 })).resolves.toBeTruthy();
     await expectPlanLimit(
       createUser(pro, { name: "New Person", email: "new@example.test", role: "VIEWER" }, meta),
-      /Available on Premium/,
+      /Available on Enterprise/,
+    );
+  });
+
+  it("Premium: one person; adding a colleague needs Enterprise", async () => {
+    const { owner } = await setUp(["101"]);
+    await setAccount({ plan: "PREMIUM" });
+    const premium = await refreshAccess(owner);
+    await expectPlanLimit(
+      createUser(premium, { name: "New Person", email: "new@example.test", role: "VIEWER" }, meta),
+      /Available on Enterprise/,
     );
   });
 
@@ -245,9 +264,9 @@ describe("read-only after a downgrade", () => {
 });
 
 describe("user limits", () => {
-  it("Premium includes 5 people: the 6th is refused, adding or turning back on", async () => {
+  it("Enterprise includes 50 people: the 51st is refused, adding or turning back on", async () => {
     const owner = await makeUser("OWNER");
-    for (let i = 0; i < 3; i++) await makeUser("LEASING_STAFF");
+    for (let i = 0; i < 48; i++) await makeUser("LEASING_STAFF");
     const fifth = await createUser(
       owner,
       { name: "Fifth", email: "fifth@example.test", role: "VIEWER" },
@@ -255,7 +274,7 @@ describe("user limits", () => {
     );
     await expectPlanLimit(
       createUser(owner, { name: "Sixth", email: "sixth@example.test", role: "VIEWER" }, meta),
-      /up to 5 users/,
+      /up to 50 users/,
     );
     await setUserActive(owner, fifth.user.id, false, meta);
     const sixth = await createUser(
@@ -283,8 +302,14 @@ describe("user limits", () => {
     const membership = await db.membership.findFirstOrThrow({ where: { userId: staff.id } });
     expect(membership.isActive).toBe(true);
 
-    // Upgrading gives the sign-in back straight away.
+    // Premium is one person too: still paused.
     await setAccount({ plan: "PREMIUM" });
+    expect(await signIn(staff.email, DEFAULT_PASSWORD, meta)).toEqual({
+      ok: false,
+      reason: "user_limit",
+    });
+    // Enterprise gives the sign-in back straight away.
+    await setAccount({ plan: "ENTERPRISE" });
     expect(await signIn(staff.email, DEFAULT_PASSWORD, meta)).toMatchObject({ ok: true });
   });
 });

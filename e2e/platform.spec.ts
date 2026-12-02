@@ -188,8 +188,14 @@ test("lists accounts with no tenant data, and suspends and reactivates one", asy
   await page.getByRole("link", { name: "Other Leasing Inc." }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Other Leasing Inc." })).toBeVisible();
   await expect(page.getByText(`${USERS.other.name} (${USERS.other.email})`)).toBeVisible();
+  // Enterprise accounts have no trial.
+  await expect(page.getByText("Enterprise accounts don't have a trial.")).toBeVisible();
 
-  // Extend the trial and record a bank transfer.
+  // On Premium: extend the trial and record a bank transfer.
+  await page.getByLabel("Plan", { exact: true }).selectOption("PREMIUM");
+  await page.getByLabel("Reason for the change").fill("E2E check");
+  await page.getByRole("button", { name: "Change plan" }).click();
+  await expect(page.getByLabel("Last day of the trial")).toBeVisible();
   await page.getByLabel("Last day of the trial").fill("2099-12-31");
   await page.getByLabel("Why", { exact: true }).fill("E2E check");
   await page.getByRole("button", { name: "Extend trial" }).click();

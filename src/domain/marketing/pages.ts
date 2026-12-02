@@ -292,6 +292,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-02",
+    title: "Enterprise plan",
+    tag: "New",
+    items: [
+      "Teams and large portfolios now have an Enterprise plan, planned and priced with you.",
+      "Premium is for one person with a bigger portfolio: up to 200 units, documents and the audit log.",
+    ],
+  },
+  {
     date: "2026-11-11",
     title: "A new website",
     tag: "New",
@@ -354,7 +363,7 @@ export const PARTNER_PROGRAMME = {
       text: "Clean rent rolls and collection reports, in Excel, every month.",
     },
   ],
-  offer: `For every lessor you refer who becomes a paying customer, you get 3 months of Premium free: every feature, up to ${PLAN_CONFIG.PREMIUM.units} units and ${PLAN_CONFIG.PREMIUM.users} users.`,
+  offer: `For every lessor you refer who becomes a paying customer, you get 3 months of Premium free: documents, the audit log and up to ${PLAN_CONFIG.PREMIUM.units} units.`,
   steps: [
     "Apply below: it takes a minute.",
     "We'll call you to agree the details.",

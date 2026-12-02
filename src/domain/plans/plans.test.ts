@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PERMISSIONS, type Permission } from "@/domain/auth/roles";
 import {
   PLAN_CONFIG,
+  PRICED_PLANS,
   TRIAL_DAYS,
   availableOnMessage,
   canAddUnits,
@@ -32,10 +33,24 @@ const facts = (f: Partial<AccountPlanFacts>): AccountPlanFacts => ({
 describe("configuration", () => {
   it("matches the confirmed prices and limits", () => {
     expect(PLAN_CONFIG).toEqual({
-      FREE: { label: "Free", pricePerMonth: "0.00", units: 3, users: 1 },
-      PRO: { label: "Pro", pricePerMonth: "1500.00", units: 50, users: 1 },
-      PREMIUM: { label: "Premium", pricePerMonth: "3500.00", units: 200, users: 5 },
+      FREE: { label: "Free", pricePerMonth: "0.00", units: 3, users: 1, selfServe: false },
+      PRO: { label: "Pro", pricePerMonth: "1500.00", units: 50, users: 1, selfServe: true },
+      PREMIUM: {
+        label: "Premium",
+        pricePerMonth: "3500.00",
+        units: 200,
+        users: 1,
+        selfServe: true,
+      },
+      ENTERPRISE: {
+        label: "Enterprise",
+        pricePerMonth: null,
+        units: 5000,
+        users: 50,
+        selfServe: false,
+      },
     });
+    expect(PRICED_PLANS).toEqual(["FREE", "PRO", "PREMIUM"]);
     expect(TRIAL_DAYS).toBe(30);
   });
 });
@@ -44,6 +59,28 @@ describe("effectivePlan", () => {
   it.each<[string, Partial<AccountPlanFacts>, PlanName, boolean, boolean]>([
     // name, facts, plan, on trial, lapsed
     ["no dates: stored plan, no end", { plan: "PREMIUM" }, "PREMIUM", false, false],
+    ["Enterprise, no dates", { plan: "ENTERPRISE" }, "ENTERPRISE", false, false],
+    [
+      "Enterprise: a leftover trial never lowers it",
+      { plan: "ENTERPRISE", trialEndsAt: days(10) },
+      "ENTERPRISE",
+      false,
+      false,
+    ],
+    [
+      "Enterprise, paid period still running",
+      { plan: "ENTERPRISE", paidUntil: "2026-11-30" },
+      "ENTERPRISE",
+      false,
+      false,
+    ],
+    [
+      "Enterprise, paid period ended",
+      { plan: "ENTERPRISE", paidUntil: "2026-11-01" },
+      "FREE",
+      false,
+      true,
+    ],
     ["no dates, Pro", { plan: "PRO" }, "PRO", false, false],
     ["no dates, Free", { plan: "FREE" }, "FREE", false, false],
     ["trial running", { plan: "PREMIUM", trialEndsAt: days(10) }, "PREMIUM", true, false],
@@ -122,7 +159,7 @@ describe("planIncludes", () => {
 });
 
 describe("planDenial", () => {
-  const ok = { plan: "PREMIUM" as const, readOnly: false };
+  const ok = { plan: "ENTERPRISE" as const, readOnly: false };
 
   it.each<[PlanName, Permission, string | null]>([
     ["FREE", "lease.edit", null],
@@ -134,18 +171,20 @@ describe("planDenial", () => {
     ["FREE", "report.view", "PRO"],
     ["FREE", "document.upload", "PREMIUM"],
     ["FREE", "audit.view", "PREMIUM"],
-    ["FREE", "user.manage", "PREMIUM"],
+    ["FREE", "user.manage", "ENTERPRISE"],
     ["PRO", "payment.record", null],
     ["PRO", "report.view", null],
     ["PRO", "document.upload", "PREMIUM"],
-    ["PRO", "user.manage", "PREMIUM"],
+    ["PRO", "user.manage", "ENTERPRISE"],
+    ["PREMIUM", "user.manage", "ENTERPRISE"],
     ["PREMIUM", "audit.view", null],
+    ["PREMIUM", "document.upload", null],
   ])("%s / %s → needs %s", (plan, permission, needs) => {
     const denial = planDenial({ plan, readOnly: false }, permission);
     expect(denial?.reason === "feature" ? denial.plan : null).toBe(needs);
   });
 
-  it("Premium allows every permission", () => {
+  it("Enterprise allows every permission", () => {
     for (const p of PERMISSIONS) expect(planDenial(ok, p)).toBeNull();
   });
 
@@ -198,9 +237,11 @@ describe("planAccess and limits", () => {
     ["FREE", "OWNER", 9, true],
     ["FREE", "ADMIN", 0, false],
     ["PRO", "VIEWER", 0, false],
-    ["PREMIUM", "ADMIN", 0, true],
-    ["PREMIUM", "VIEWER", 3, true],
-    ["PREMIUM", "VIEWER", 4, false],
+    ["PREMIUM", "ADMIN", 0, false],
+    ["PREMIUM", "OWNER", 0, true],
+    ["ENTERPRISE", "ADMIN", 0, true],
+    ["ENTERPRISE", "VIEWER", 48, true],
+    ["ENTERPRISE", "VIEWER", 49, false],
   ])("%s: %s with %i earlier members may sign in = %s", (plan, role, earlier, ok) => {
     expect(withinUserLimit(plan, role, earlier)).toBe(ok);
   });
@@ -215,7 +256,11 @@ describe("messages", () => {
       unitLimitMessage("PREMIUM"),
       "Your plan includes up to 200 units. For more, please contact us.",
     ],
-    [userLimitMessage("PRO"), "The Pro plan includes 1 user. Upgrade to Premium to add your team."],
+    [
+      userLimitMessage("PRO"),
+      "The Pro plan includes 1 user. To add your team, talk to us about Enterprise.",
+    ],
+    [availableOnMessage("team"), "Available on Enterprise"],
   ])("%s", (actual, expected) => expect(actual).toBe(expected));
 });
 

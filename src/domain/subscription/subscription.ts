@@ -12,7 +12,8 @@ import { addDays, addMonths, daysBetween, type IsoDate } from "@/domain/time/cal
 /** Days of access after a renewal fails, with reminders, before the account moves to Free. */
 export const GRACE_DAYS = 7;
 
-export type PaidPlan = Exclude<PlanName, "FREE">;
+/** Plans bought in the app. Enterprise is agreed with Propfolio and billed outside the checkout. */
+export type PaidPlan = "PRO" | "PREMIUM";
 export type SubscriptionStatus = "ACTIVE" | "PAST_DUE" | "CANCELED";
 
 export interface SubscriptionFacts {
@@ -32,7 +33,7 @@ export function periodEndFor(start: IsoDate): IsoDate {
 }
 
 export function monthlyPrice(plan: PaidPlan): string {
-  return PLAN_CONFIG[plan].pricePerMonth;
+  return PLAN_CONFIG[plan].pricePerMonth!;
 }
 
 /**

@@ -202,7 +202,14 @@ export default async function PlatformAccountPage({ params }: { params: Promise<
                 <CardTitle>Extend the free trial</CardTitle>
               </CardHeader>
               <CardContent>
-                <ExtendTrialForm accountId={account.id} current={account.trialEndsOn} />
+                {account.plan === "ENTERPRISE" ? (
+                  <p className="text-muted-foreground">
+                    Enterprise accounts don&apos;t have a trial. Record their payments below, or
+                    change the plan.
+                  </p>
+                ) : (
+                  <ExtendTrialForm accountId={account.id} current={account.trialEndsOn} />
+                )}
               </CardContent>
             </Card>
           ) : null}

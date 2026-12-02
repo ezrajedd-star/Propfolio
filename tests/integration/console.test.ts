@@ -49,6 +49,10 @@ describe("console roles are enforced in every service", () => {
 
   it("Support can use support tools but not billing, staff or the staff log", async () => {
     const support = await makeStaff("PLATFORM_SUPPORT");
+    // A trial is for Premium (Enterprise accounts have none).
+    await asSystem(() =>
+      db.account.update({ where: { id: TEST_ACCOUNT_ID }, data: { plan: "PREMIUM" } }),
+    );
     await extendTrial(
       support,
       TEST_ACCOUNT_ID,
@@ -122,6 +126,10 @@ describe("staff log", () => {
 
   it("records changes with the account, and never secrets", async () => {
     const owner = await makeStaff("PLATFORM_OWNER");
+    // A trial is for Premium (Enterprise accounts have none).
+    await asSystem(() =>
+      db.account.update({ where: { id: TEST_ACCOUNT_ID }, data: { plan: "PREMIUM" } }),
+    );
     await extendTrial(
       owner,
       TEST_ACCOUNT_ID,
@@ -315,7 +323,7 @@ describe("Today", () => {
     const m = await getTodayMetrics(owner, NOW);
     expect(m.signUps).toEqual({ today: 1, thisWeek: 2, lastWeek: 1 });
     expect(m.trialsEndingIn7Days).toBe(1);
-    expect(m.payingByPlan).toEqual({ FREE: 0, PRO: 1, PREMIUM: 1 });
+    expect(m.payingByPlan).toEqual({ FREE: 0, PRO: 1, PREMIUM: 1, ENTERPRISE: 0 });
     expect(m.payingTotal).toBe(2);
     expect(m.mrr).toBe("5000.00");
     expect(m.cancellationsThisMonth).toBe(1);

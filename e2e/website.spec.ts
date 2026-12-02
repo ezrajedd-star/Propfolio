@@ -36,7 +36,6 @@ test("the header links reach every page", async ({ page }) => {
   for (const [label, heading] of [
     ["Product", "Every lease, every peso"],
     ["Pricing", "Simple monthly plans"],
-    ["Customers", "Lessors who stopped chasing dates"],
     ["Help", "How can we help?"],
     ["About", "We built the lease ledger"],
   ] as const) {
@@ -64,9 +63,12 @@ test("the plan picker suggests a plan from the sliders", async ({ page }) => {
   await units.fill("40");
   await expect(page.getByText("40 units fit in Pro")).toBeVisible();
   await page.getByLabel("How many people will sign in?").fill("3");
-  await expect(page.getByText("3 people need Premium")).toBeVisible();
+  await expect(
+    page.getByText(/More than one person signing in is our Enterprise plan/),
+  ).toBeVisible();
+  await page.getByLabel("How many people will sign in?").fill("1");
   await units.fill("250");
-  await expect(page.getByRole("link", { name: "Talk to us" })).toBeVisible();
+  await expect(page.getByText(/More than 200 units is our Enterprise plan/)).toBeVisible();
 });
 
 test("the help centre search narrows the answers", async ({ page }) => {
@@ -79,10 +81,30 @@ test("the help centre search narrows the answers", async ({ page }) => {
   await expect(page.getByText(/No answer matches/)).toBeVisible();
 });
 
-test("placeholder stories are clearly marked", async ({ page }) => {
-  await page.goto("/customers");
-  await expect(page.getByText("These stories are placeholders.")).toBeVisible();
-  await expect(page.getByText("Placeholder", { exact: true }).first()).toBeVisible();
+test("unfinished parts are hidden until launch-ready", async ({ page }) => {
+  // Customer stories: no page, no links, no quotes.
+  expect((await page.goto("/customers"))?.status()).toBe(404);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Customer/ })).toHaveCount(0);
+  await expect(page.getByText("Lessors who stopped chasing dates")).toHaveCount(0);
+  // About us: no story, team or company details; the mission stays.
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { name: "Our mission" })).toBeVisible();
+  for (const h of ["Our story", "The people behind Propfolio.", "Company details."]) {
+    await expect(page.getByRole("heading", { name: h })).toHaveCount(0);
+  }
+  await expect(page.getByText(/PLACEHOLDER|TO SUPPLY/)).toHaveCount(0);
+  // Contact: no placeholder business details.
+  await page.goto("/contact");
+  await expect(page.getByText(/TO SUPPLY/)).toHaveCount(0);
+});
+
+test("Enterprise: talk to us, with the form ready", async ({ page }) => {
+  await page.goto("/pricing");
+  await expect(page.getByRole("heading", { name: "Enterprise" })).toBeVisible();
+  await page.getByRole("link", { name: "Talk to us" }).first().click();
+  await expect(page.getByRole("heading", { name: "Talk to us about Enterprise" })).toBeVisible();
+  await expect(page.getByLabel("Anything you'd like us to cover?")).toHaveValue(/Enterprise plan/);
 });
 
 test("book a demo: mistakes are explained, then the request is kept", async ({ page }) => {

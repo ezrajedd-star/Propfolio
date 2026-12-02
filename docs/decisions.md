@@ -900,3 +900,24 @@ playbooks/, evals/}`, changed only by pull request, published with `pnpm agent:s
 - **Sentry Seer:** evaluated, not bought (`docs/ops-console/sentry-seer-evaluation.md`): it
   overlaps with the Engineering agent and its pricing changes on 8 Dec 2026 to unpublished
   credits. **Billing agent (Wave 2):** outline only (`docs/ops-console/billing-agent-outline.md`).
+
+## 48. Enterprise plan; launch-ready website (2 Dec 2026)
+
+- **Premium is one person** (200 units, documents, audit log, ₱3,500 a month). **Enterprise** is
+  new: teams (more than one person, with roles), large portfolios, help moving records in, and a
+  plan and price agreed with the founder. It has no list price and no in-app checkout: the
+  website and the Plan page say "Let's talk" and open the contact form with "Talk to us about
+  Enterprise". Staff set an account to Enterprise in the console (Change plan) and record its
+  payments as bank transfers; it starts with 50 people and 5,000 units (`PLAN_CONFIG`).
+- A leftover trial never lowers an Enterprise account; the console refuses to give Enterprise a
+  trial. MRR on Today and the digest leaves Enterprise out (billed separately).
+- Existing accounts put on Premium by hand (no trial, no paid period) with more than one active
+  person moved to Enterprise in the migration, so nobody lost access. Trial and paying Premium
+  accounts with more than one person now have their extra people paused (not deleted) until
+  they move to Enterprise.
+- **Hidden until real content exists** (`SHOW_ON_SITE` in `src/domain/marketing/content.ts`): the
+  Customers page (404, out of the menus and sitemap) and the customer quotes on the home and
+  industry pages; About us: our story, the team and company details; Contact: business name,
+  registration, phone and address, and the email until `SUPPORT_EMAIL` is set. Switch each on
+  when its content is in. The legal pages keep their "[TO SUPPLY]" business details, which the
+  payment partner and the lawyer need filled in before launch.

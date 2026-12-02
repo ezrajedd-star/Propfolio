@@ -241,7 +241,7 @@ describe("platform accounts", () => {
     expect(row).toMatchObject({
       id: TEST_ACCOUNT_ID,
       name: "Test Leasing Co.",
-      plan: "PREMIUM",
+      plan: "ENTERPRISE",
       status: "ACTIVE",
       activeUsers: 1,
       units: 2,
@@ -256,6 +256,12 @@ describe("platform accounts", () => {
 
   it("extends a trial to the end of the chosen Manila day, and refuses past days", async () => {
     const admin = await signedInAdmin();
+    await expect(
+      extendTrial(admin, TEST_ACCOUNT_ID, { trialEndsOn: "2026-12-01", reason: "x" }, meta, T0),
+    ).rejects.toThrow(/Enterprise accounts don't have trials/);
+    await asSystem(() =>
+      db.account.update({ where: { id: TEST_ACCOUNT_ID }, data: { plan: "PREMIUM" } }),
+    );
     await extendTrial(
       admin,
       TEST_ACCOUNT_ID,
@@ -349,6 +355,10 @@ describe("platform accounts", () => {
   it("every console change goes in the staff log and in the customer's own audit log", async () => {
     const owner = await makeUser("OWNER");
     const admin = await signedInAdmin();
+    // A trial is for Premium (Enterprise accounts have none).
+    await asSystem(() =>
+      db.account.update({ where: { id: TEST_ACCOUNT_ID }, data: { plan: "PREMIUM" } }),
+    );
     await extendTrial(
       admin,
       TEST_ACCOUNT_ID,

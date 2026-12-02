@@ -1,14 +1,14 @@
-import { PLANS, PLAN_CONFIG, type PlanName } from "@/domain/plans/plans";
+import { PLAN_CONFIG, PRICED_PLANS, type PlanName } from "@/domain/plans/plans";
 
 export type PlanRecommendation =
   | { kind: "plan"; plan: PlanName; reason: string }
-  /** Beyond the largest plan: talk to us. */
+  /** A team, or beyond the largest priced plan: Enterprise, talk to us. */
   | { kind: "contact"; reason: string };
 
 /**
  * The smallest plan that fits a portfolio, for the website's plan picker. Uses the same limits
  * the app enforces. Needing paid features (payments, reports, documents) is a separate choice the
- * picker shows as a tick box.
+ * picker shows as a tick box. A team (more than one person) is Enterprise: talk to us.
  */
 export function recommendPlan(
   units: number,
@@ -17,27 +17,29 @@ export function recommendPlan(
 ): PlanRecommendation {
   const u = Math.max(1, Math.floor(units));
   const p = Math.max(1, Math.floor(users));
-  const minimum: PlanName = needs.team ? "PREMIUM" : needs.payments ? "PRO" : "FREE";
-  const start = PLANS.indexOf(minimum);
-  for (const plan of PLANS.slice(start)) {
-    const c = PLAN_CONFIG[plan];
-    if (u <= c.units && p <= c.users) {
-      return { kind: "plan", plan, reason: reasonFor(plan, u, p, minimum) };
+  if (needs.team || p > 1) {
+    return {
+      kind: "contact",
+      reason:
+        "More than one person signing in is our Enterprise plan: talk to us and we'll plan it with you.",
+    };
+  }
+  const minimum: PlanName = needs.payments ? "PRO" : "FREE";
+  for (const plan of PRICED_PLANS.slice(PRICED_PLANS.indexOf(minimum))) {
+    if (u <= PLAN_CONFIG[plan].units) {
+      return { kind: "plan", plan, reason: reasonFor(plan, u, minimum) };
     }
   }
   return {
     kind: "contact",
-    reason: `More than ${PLAN_CONFIG.PREMIUM.units} units or ${PLAN_CONFIG.PREMIUM.users} users: talk to us about a larger plan.`,
+    reason: `More than ${PLAN_CONFIG.PREMIUM.units} units is our Enterprise plan: talk to us and we'll plan it with you.`,
   };
 }
 
-function reasonFor(plan: PlanName, units: number, users: number, minimum: PlanName): string {
+function reasonFor(plan: PlanName, units: number, minimum: PlanName): string {
   const c = PLAN_CONFIG[plan];
-  if (plan === minimum && plan !== "FREE" && units <= PLAN_CONFIG.FREE.units && users === 1) {
-    return plan === "PRO"
-      ? "Payments, the overdue list and reports start on Pro."
-      : "Teams, documents and the audit log come with Premium.";
+  if (plan === minimum && plan === "PRO" && units <= PLAN_CONFIG.FREE.units) {
+    return "Payments, the overdue list and reports start on Pro.";
   }
-  if (users > 1) return `${users} people need Premium: up to ${c.users} users.`;
   return `${units} ${units === 1 ? "unit fits" : "units fit"} in ${c.label}: up to ${c.units} units.`;
 }

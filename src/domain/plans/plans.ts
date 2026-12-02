@@ -6,24 +6,40 @@
 import type { Permission } from "@/domain/auth/roles";
 import { manilaToday } from "@/domain/time/manila";
 
-export const PLANS = ["FREE", "PRO", "PREMIUM"] as const;
+export const PLANS = ["FREE", "PRO", "PREMIUM", "ENTERPRISE"] as const;
 export type PlanName = (typeof PLANS)[number];
 
 export interface PlanConfig {
   label: string;
-  /** Pesos per month, as a decimal string (money is never a float). */
-  pricePerMonth: string;
+  /**
+   * Pesos per month, as a decimal string (money is never a float). Null: priced per customer
+   * after a conversation (Enterprise), billed outside Propfolio's checkout.
+   */
+  pricePerMonth: string | null;
   /** Active (not archived) units the account may have. */
   units: number;
   /** People who can sign in, the Owner included. */
   users: number;
+  /** Can be bought in the app (Pro, Premium). Enterprise is set up by Propfolio after a talk. */
+  selfServe: boolean;
 }
 
 export const PLAN_CONFIG: Record<PlanName, PlanConfig> = {
-  FREE: { label: "Free", pricePerMonth: "0.00", units: 3, users: 1 },
-  PRO: { label: "Pro", pricePerMonth: "1500.00", units: 50, users: 1 },
-  PREMIUM: { label: "Premium", pricePerMonth: "3500.00", units: 200, users: 5 },
+  FREE: { label: "Free", pricePerMonth: "0.00", units: 3, users: 1, selfServe: false },
+  PRO: { label: "Pro", pricePerMonth: "1500.00", units: 50, users: 1, selfServe: true },
+  PREMIUM: { label: "Premium", pricePerMonth: "3500.00", units: 200, users: 1, selfServe: true },
+  // The limits an Enterprise account starts with; the deal itself is agreed with the founder.
+  ENTERPRISE: {
+    label: "Enterprise",
+    pricePerMonth: null,
+    units: 5000,
+    users: 50,
+    selfServe: false,
+  },
 };
+
+/** The plans shown with a price; Enterprise is "Talk to us". */
+export const PRICED_PLANS = PLANS.filter((p) => PLAN_CONFIG[p].pricePerMonth !== null);
 
 /** New accounts get Premium free for this many days. */
 export const TRIAL_DAYS = 30;
@@ -45,7 +61,7 @@ export const FEATURE_PLAN: Record<Feature, PlanName> = {
   payments: "PRO",
   reports: "PRO",
   customReminders: "PRO",
-  team: "PREMIUM",
+  team: "ENTERPRISE",
   documents: "PREMIUM",
   auditLog: "PREMIUM",
 };
@@ -88,7 +104,7 @@ const READ_ONLY_ALLOWED: ReadonlySet<Permission> = new Set<Permission>([
   "billing.manage",
 ]);
 
-const RANK: Record<PlanName, number> = { FREE: 0, PRO: 1, PREMIUM: 2 };
+const RANK: Record<PlanName, number> = { FREE: 0, PRO: 1, PREMIUM: 2, ENTERPRISE: 3 };
 
 export function planIncludes(plan: PlanName, feature: Feature): boolean {
   return RANK[plan] >= RANK[FEATURE_PLAN[feature]];
@@ -121,6 +137,8 @@ export function trialDaysLeft(trialEndsAt: Date, now: Date): number {
 
 /**
  * The plan an account is on right now.
+ * - Enterprise (set by Propfolio after a talk) applies while there is no paid period or it is
+ *   still running; a trial never lowers it.
  * - A running trial gives Premium.
  * - Otherwise a paid period (`paidUntil` today or later) gives the stored plan.
  * - If a trial or paid period was set and has ended, the account is on Free (nothing is deleted).
@@ -135,6 +153,11 @@ export function effectivePlan(facts: AccountPlanFacts, now: Date): EffectivePlan
   const paid = facts.paidUntil !== null && facts.paidUntil >= manilaToday(now);
   const base = { storedPlan: facts.plan, trial };
 
+  if (facts.plan === "ENTERPRISE") {
+    return facts.paidUntil === null || paid
+      ? { ...base, plan: "ENTERPRISE", trial: null, lapsed: false }
+      : { ...base, plan: "FREE", trial: null, lapsed: true };
+  }
   if (trialRunning) {
     // Someone already paying for Premium isn't shown a trial countdown.
     const paidPremium = paid && facts.plan === "PREMIUM";
@@ -216,7 +239,7 @@ export const READ_ONLY_MESSAGE =
 
 export function unitLimitMessage(plan: PlanName): string {
   const { units, label } = PLAN_CONFIG[plan];
-  return plan === "PREMIUM"
+  return plan === "PREMIUM" || plan === "ENTERPRISE"
     ? `Your plan includes up to ${units} units. For more, please contact us.`
     : `The ${label} plan includes up to ${units} units. Upgrade to add more.`;
 }
@@ -224,7 +247,7 @@ export function unitLimitMessage(plan: PlanName): string {
 export function userLimitMessage(plan: PlanName): string {
   const { users, label } = PLAN_CONFIG[plan];
   return users === 1
-    ? `The ${label} plan includes 1 user. Upgrade to Premium to add your team.`
+    ? `The ${label} plan includes 1 user. To add your team, talk to us about Enterprise.`
     : `Your plan includes up to ${users} users. Turn someone off first, or contact us for more.`;
 }
 
@@ -248,9 +271,16 @@ export const PLAN_HIGHLIGHTS: Record<PlanName, string[]> = {
   ],
   PREMIUM: [
     "Everything in Pro",
-    `Up to ${PLAN_CONFIG.PREMIUM.users} users, with roles`,
+    `Up to ${PLAN_CONFIG.PREMIUM.units} units`,
     "Document storage",
     "The audit log",
+  ],
+  ENTERPRISE: [
+    "Everything in Premium",
+    "Your whole team, each with their own sign-in and role",
+    "As many units as your portfolio needs",
+    "Help moving your existing records in",
+    "A plan and price agreed with you",
   ],
 };
 
