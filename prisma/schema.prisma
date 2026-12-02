@@ -1447,6 +1447,8 @@ enum LeadSource {
   FACEBOOK
   LINKEDIN
   EVENT
+  /// Wrote to an @propfolioph.com address (console inbox).
+  EMAIL
 }
 
 enum LeadStage {
@@ -1675,4 +1677,77 @@ model DigestSnapshot {
   weekOf  DateTime  @id @db.Date
   metrics Json
   sentAt  DateTime? @db.Timestamptz(3)
+}
+
+enum MailThreadStatus {
+  OPEN
+  DONE
+  SPAM
+}
+
+enum MailDirection {
+  IN
+  OUT
+}
+
+/// A conversation in the console inbox: email to and from any @propfolioph.com address.
+model MailThread {
+  id            String           @id @default(uuid(7)) @db.Uuid
+  subject       String
+  /// Our address in the conversation, e.g. "hello@propfolioph.com".
+  mailbox       String
+  /// The other person.
+  contactEmail  String
+  contactName   String?
+  status        MailThreadStatus @default(OPEN)
+  /// Not yet opened by staff since the last incoming email.
+  unread        Boolean          @default(true)
+  leadId        String?          @db.Uuid
+  accountId     String?          @db.Uuid
+  lastMessageAt DateTime         @db.Timestamptz(3)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  messages      MailMessage[]
+
+  @@index([status, lastMessageAt])
+  @@index([contactEmail])
+  @@index([leadId])
+}
+
+model MailMessage {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  threadId    String           @db.Uuid
+  thread      MailThread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  direction   MailDirection
+  /// The email's Message-ID header, for threading replies.
+  messageId   String?          @unique
+  inReplyTo   String?
+  fromEmail   String
+  fromName    String?
+  toEmails    String[]
+  ccEmails    String[]
+  subject     String
+  /// Plain text only (HTML is never shown, so nothing in an email can run in the console).
+  text        String
+  spamScore   Decimal?         @db.Decimal(6, 2)
+  /// Inbound: Brevo's id. Outbound: who sent it.
+  externalId  String?          @unique
+  sentById    String?          @db.Uuid
+  sentByName  String?
+  sentAt      DateTime         @db.Timestamptz(3)
+  attachments MailAttachment[]
+
+  @@index([threadId, sentAt])
+}
+
+model MailAttachment {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  messageId   String      @db.Uuid
+  message     MailMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  fileName    String
+  contentType String
+  sizeBytes   Int
+  /// Where the file is kept (document storage); null when it wasn't kept (type, size, virus).
+  storageKey  String?
+  /// Why it wasn't kept, in plain words.
+  notKept     String?
 }

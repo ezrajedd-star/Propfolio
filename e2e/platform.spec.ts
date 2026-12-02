@@ -4,7 +4,7 @@ import { PrismaClient } from "@prisma/client";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { E2E_DATABASE_URL } from "../playwright.config";
+import { E2E_DATABASE_URL, E2E_INBOUND_TOKEN } from "../playwright.config";
 import { base32Decode, totpCode, totpStep } from "../src/domain/auth/totp";
 import { PASSWORD, PLATFORM_ADMIN, USERS, signIn, signInAs } from "./fixtures";
 
@@ -122,6 +122,37 @@ test("Today shows the numbers; the menu has the console sections", async ({ page
   await expect(customer.getByText("Open the lease and choose Print summary.")).toBeVisible();
   await expect(customer.getByText("Waiting for your reply")).toBeVisible();
   await customer.close();
+  // The inbox: an email arrives (as Brevo would post it), staff read and answer it.
+  const inbound = await page.request.post(`/api/v1/inbound/brevo?token=${E2E_INBOUND_TOKEN}`, {
+    data: {
+      items: [
+        {
+          Uuid: [`e2e-${Date.now()}`],
+          MessageId: `<e2e-${Date.now()}@mail.example.com>`,
+          From: { Name: "Ines Inbox", Address: "ines.inbox@example.com" },
+          To: [{ Address: "hello@propfolioph.com" }],
+          Subject: "Do you import from Excel?",
+          RawTextBody: "Hello, can I bring my lease spreadsheet?",
+          SpamScore: 0.1,
+        },
+      ],
+    },
+  });
+  expect(inbound.status()).toBe(200);
+  await page.goto("/platform/inbox");
+  await axe(page, "Inbox");
+  await page.getByRole("link", { name: /Do you import from Excel\?/ }).click();
+  await expect(page.getByText("Hello, can I bring my lease spreadsheet?")).toBeVisible();
+  await axe(page, "Email conversation");
+  await page.getByLabel("Your reply").fill("Yes: use Import in Settings.");
+  await page.getByRole("button", { name: "Send reply" }).click();
+  await expect(page.getByText("Reply sent ✓")).toBeVisible();
+  await expect(page.getByText(/^Yes: use Import in Settings\./)).toBeVisible();
+  await page.getByRole("button", { name: "Add to the pipeline" }).click();
+  await expect(page.getByRole("link", { name: "Ines Inbox" })).toBeVisible();
+  await page.goto("/platform/inbox/new");
+  await axe(page, "New email");
+
   // The help centre: write an article, publish it, see it on the website.
   await page.goto("/platform/help/new");
   await page.getByLabel("Title").fill("How do I add a building?");

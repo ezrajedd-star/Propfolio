@@ -935,3 +935,25 @@ playbooks/, evals/}`, changed only by pull request, published with `pnpm agent:s
   accepts them at their next sign-in. Refunds: a started month isn't refunded; charges made in
   error or twice are refunded in full, usually within 14 days. **A lawyer should review all four
   before a wider launch.**
+
+## 50. Console inbox for @propfolioph.com email (3 Dec 2026)
+
+- The founder asked for email to and from any @propfolioph.com address in the console (it is
+  the CRM). Built on **Brevo inbound parsing** (`/api/v1/inbound/brevo`, secret
+  `INBOUND_WEBHOOK_TOKEN`), so no new provider: Brevo already sends Propfolio's email.
+- Each email joins a conversation (by In-Reply-To/References, else the same subject from the
+  same person within 30 days), is linked to the lead and customer account by email address, and
+  is noted on the lead's timeline. Spam score ≥ 5 → Spam. Only plain text is stored and shown
+  (HTML converted), so nothing in an email can run in the console.
+- Replies go from the address the person wrote to, threaded (Message-ID, In-Reply-To,
+  References), quoting their last email; new emails go from `INBOX.sendAs` (hello@, support@).
+  Sent first, recorded after: a failed send records nothing.
+- Attachments: fetched from Brevo with `BREVO_API_KEY`, kept only if PDF/JPG/PNG/DOCX ≤ 20 MB
+  and clean (virus scan when on); otherwise the name and reason are shown.
+- Permissions: `inbox.view` (all staff roles), `inbox.manage` (Owner, Support). Opening a
+  conversation and downloading an attachment are staff-logged.
+- A copy of each incoming email goes to Platform Owners (backup, and a nudge); copies carry
+  `X-Propfolio-Inbox` and are never taken back in. Retention: 24 months after the last email.
+- New lead source "Emailed us". **Not verified from here:** Brevo's inbound MX host names and
+  the webhook API's exact fields (Brevo's docs were unreachable); the setup guide has the founder
+  copy the MX values from Brevo and test with a quick fallback to Namecheap forwarding.

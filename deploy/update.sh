@@ -18,6 +18,9 @@ cd "$DEPLOY_DIR"
 if ! grep -q '^MONITORING_WEBHOOK_TOKEN=' .env; then
   echo "MONITORING_WEBHOOK_TOKEN=$(openssl rand -hex 24)" >> .env
 fi
+if ! grep -q '^INBOUND_WEBHOOK_TOKEN=' .env; then
+  echo "INBOUND_WEBHOOK_TOKEN=$(openssl rand -hex 24)" >> .env
+fi
 for agent in SUPPORT GROWTH DIGEST ENGINEERING; do
   if ! grep -q "^AGENT_KEY_${agent}=" .env; then
     echo "AGENT_KEY_${agent}=$(openssl rand -hex 24)" >> .env

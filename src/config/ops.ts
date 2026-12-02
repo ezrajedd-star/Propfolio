@@ -103,3 +103,27 @@ export const RESTORE_CHECK = {
   /** Tables whose restored row count must be above zero for the check to pass. */
   mustHaveRows: ["Account", "User", "_prisma_migrations"],
 } as const;
+
+/**
+ * The console inbox: email to and from any @propfolioph.com address (docs/ops-console/inbox-setup.md).
+ * Incoming email arrives from Brevo's inbound parsing; replies go out through Brevo.
+ */
+export const INBOX = {
+  /** Our email domain. Any address at it (hello@, support@, a name@) lands in the inbox. */
+  domain: "propfolioph.com",
+  /** Addresses staff can choose when writing a new email (a reply goes from the address written to). */
+  sendAs: [
+    { address: "hello", name: "Propfolio" },
+    { address: "support", name: "Propfolio Support" },
+  ],
+  /** Brevo's spam score at or above this puts the email in Spam (still kept, never deleted unseen). */
+  spamScore: 5,
+  /** A new email with the same subject from the same person within this many days joins the thread. */
+  threadWindowDays: 30,
+  /** Emails are deleted this many months after the last message in the conversation. */
+  retentionMonths: 24,
+  /** Email Platform Owners a copy of each incoming email (a backup, and a nudge to look). */
+  copyToOwners: true,
+  /** Attachments larger than this aren't kept (the email still is). */
+  maxAttachmentBytes: 20 * 1024 * 1024,
+} as const;

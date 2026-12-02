@@ -10,7 +10,12 @@ const escapeHtml = (s: string) =>
   );
 
 /** A plain email to every active Platform Owner (reports, reminders). Never throws. */
-export async function emailOwners(subject: string, body: string, link?: string): Promise<number> {
+export async function emailOwners(
+  subject: string,
+  body: string,
+  link?: string,
+  headers?: Record<string, string>,
+): Promise<number> {
   const owners = await asSystem(() =>
     db.platformAdmin.findMany({
       where: { role: "PLATFORM_OWNER", isActive: true, totpConfirmedAt: { not: null } },
@@ -25,7 +30,10 @@ export async function emailOwners(subject: string, body: string, link?: string):
     .map((p) => `<p style="white-space:pre-wrap">${escapeHtml(p)}</p>`)
     .join("")}${url ? `<p><a href="${url}">Open the console</a></p>` : ""}`;
   try {
-    await deliver({ to: owners.map((o) => o.email), subject, text, html }, "Propfolio console");
+    await deliver(
+      { to: owners.map((o) => o.email), subject, text, html, ...(headers ? { headers } : {}) },
+      "Propfolio console",
+    );
     return owners.length;
   } catch (err) {
     reportError(err, "owners-email");

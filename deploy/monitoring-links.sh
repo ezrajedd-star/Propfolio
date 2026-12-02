@@ -24,4 +24,7 @@ cat <<LINKS
   Brevo marketing webhook (Contacts → Settings → Webhooks, "Unsubscribed" and "Spam"):
     $APP_URL/api/v1/brevo/webhook?token=$MONITORING_WEBHOOK_TOKEN
 
+  Brevo inbound email webhook (console inbox, docs/ops-console/inbox-setup.md):
+    $APP_URL/api/v1/inbound/brevo?token=${INBOUND_WEBHOOK_TOKEN:-run update.sh first}
+
 LINKS

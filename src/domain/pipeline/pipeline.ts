@@ -20,6 +20,7 @@ export const LEAD_SOURCES = [
   "FACEBOOK",
   "LINKEDIN",
   "EVENT",
+  "EMAIL",
 ] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
@@ -30,6 +31,7 @@ export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
   FACEBOOK: "Facebook",
   LINKEDIN: "LinkedIn",
   EVENT: "Event",
+  EMAIL: "Emailed us",
 };
 
 export const LEAD_STAGES = ["NEW", "CONTACTED", "TRIAL", "ACTIVE_TRIAL", "PAYING", "LOST"] as const;

@@ -146,6 +146,16 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               <p>
                 <span className="font-medium">Email:</span> {lead.email ?? "—"}
               </p>
+              {lead.email && platformCan(admin.role, "inbox.manage") ? (
+                <p>
+                  <Link
+                    href={`/platform/inbox/new?to=${encodeURIComponent(lead.email)}&leadId=${lead.id}`}
+                    className="text-primary inline-flex min-h-10 items-center font-medium underline-offset-4 hover:underline"
+                  >
+                    Write an email
+                  </Link>
+                </p>
+              ) : null}
               <p>
                 <span className="font-medium">Phone:</span> {lead.phone ?? "—"}
               </p>

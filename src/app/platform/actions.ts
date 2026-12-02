@@ -411,3 +411,51 @@ export async function setArticleStatusAction(
   revalidatePath(`/platform/help/${id}`);
   return r;
 }
+
+// ─── Inbox ───────────────────────────────────────────────────────────────────────────────
+
+export async function inboxReplyAction(threadId: string, input: { body: string }) {
+  const r = await asPlatformAdmin(async (admin) => {
+    const { replyToThread } = await import("@/server/inbox/service");
+    await replyToThread(admin, threadId, input, await requestMeta());
+    return null;
+  });
+  revalidatePath(`/platform/inbox/${threadId}`);
+  return r;
+}
+
+export async function inboxComposeAction(input: unknown) {
+  return asPlatformAdmin(async (admin) => {
+    const { composeEmail } = await import("@/server/inbox/service");
+    const t = await composeEmail(admin, input, await requestMeta());
+    return { threadId: t.id };
+  });
+}
+
+export async function inboxStatusAction(threadId: string, status: "OPEN" | "DONE" | "SPAM") {
+  const r = await asPlatformAdmin(async (admin) => {
+    const { setThreadStatus } = await import("@/server/inbox/service");
+    await setThreadStatus(admin, threadId, status, await requestMeta());
+    return null;
+  });
+  revalidatePath("/platform/inbox");
+  revalidatePath(`/platform/inbox/${threadId}`);
+  return r;
+}
+
+export async function inboxAddLeadAction(threadId: string) {
+  const r = await asPlatformAdmin(async (admin) => {
+    const { addSenderAsLead } = await import("@/server/inbox/service");
+    const lead = await addSenderAsLead(admin, threadId, await requestMeta());
+    return { leadId: lead.id };
+  });
+  revalidatePath(`/platform/inbox/${threadId}`);
+  return r;
+}
+
+export async function inboxAttachmentAction(attachmentId: string) {
+  return asPlatformAdmin(async (admin) => {
+    const { attachmentLink } = await import("@/server/inbox/service");
+    return { url: await attachmentLink(admin, attachmentId, await requestMeta()) };
+  });
+}

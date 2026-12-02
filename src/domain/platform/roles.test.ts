@@ -19,6 +19,7 @@ const SUPPORT_CHANGES: PlatformPermission[] = [
   "accounts.support",
   "pipeline.manage",
   "tickets.manage",
+  "inbox.manage",
   "help.manage",
   "health.manage",
   "data.export",

@@ -1,5 +1,11 @@
 /** Plain words in the staff log for common actions; anything else shows its code. */
 export const STAFF_ACTIONS: Record<string, string> = {
+  "inbox.thread_viewed": "Opened an email conversation",
+  "inbox.email_sent": "Sent an email",
+  "inbox.marked_done": "Marked an email done",
+  "inbox.marked_spam": "Marked an email as spam",
+  "inbox.reopened": "Reopened an email",
+  "inbox.attachment_downloaded": "Downloaded an email attachment",
   "console.health_viewed": "Opened System health",
   "console.payments_viewed": "Opened Billing",
   "console.demo_requests_viewed": "Opened demo requests",

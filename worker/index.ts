@@ -56,6 +56,7 @@ import { deleteOldAgentSessions } from "../src/server/agents/runner";
 import { bugFollowUps, runQueuedSupportTickets } from "../src/server/agents/support";
 import { RESTORE_CHECK } from "../src/config/ops";
 import { watchRestoreChecks } from "../src/server/monitoring/outage";
+import { purgeOldMail } from "../src/server/inbox/service";
 
 type Job = {
   name: string;
@@ -202,6 +203,12 @@ const JOBS: Job[] = [
     cron: RESTORE_CHECK.watchCron,
     run: async () =>
       (await watchRestoreChecks()) ? "restore check overdue: incident opened" : "restore check ok",
+  },
+  {
+    // Inbox conversations quiet for 24 months are deleted (privacy), with their attachments.
+    name: "inbox-housekeeping",
+    cron: "55 3 * * *",
+    run: async () => `${await purgeOldMail()} old email conversation(s) deleted`,
   },
   {
     name: "failed-sign-in-alert",

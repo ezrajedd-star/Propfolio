@@ -120,6 +120,11 @@ const schema = z.object({
   ),
   MANAGED_AGENT_ID_SUPPORT: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
   MANAGED_AGENT_ID_GROWTH: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
+  /** The secret in Brevo's inbound-email webhook link (console inbox). */
+  INBOUND_WEBHOOK_TOKEN: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(16).optional(),
+  ),
   MONITORING_WEBHOOK_TOKEN: z.preprocess(
     (v) => (v === "" ? undefined : v),
     z.string().min(24).optional(),

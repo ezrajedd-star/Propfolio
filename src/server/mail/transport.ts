@@ -11,6 +11,11 @@ export interface OutgoingMail {
   /** Only for marketing email, which goes from its own subdomain (MARKETING_MAIL_FROM). */
   from?: string;
   headers?: Record<string, string>;
+  /** Console inbox: copies and threading, so replies land in the same conversation. */
+  cc?: string[];
+  messageId?: string;
+  inReplyTo?: string;
+  references?: string[];
 }
 
 /** Messages "sent" with MAIL_TRANSPORT=log. Tests read this; nothing is printed with PII. */

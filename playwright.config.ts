@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
+/** The secret in the inbound-email webhook link, for the console inbox test. */
+export const E2E_INBOUND_TOKEN = "e2e-inbound-token-0123456789";
 export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? "postgresql://propfolio:propfolio@localhost:5432/propfolio_e2e";
 export const E2E_APP_SECRET = "e2e-only-signing-secret-0123456789abcdef";
@@ -39,6 +41,7 @@ export default defineConfig({
       PASSWORD_BREACH_CHECK: "off",
       // The suite signs the same few people in dozens of times in a few minutes.
       RATE_LIMIT_SCALE: "10",
+      INBOUND_WEBHOOK_TOKEN: E2E_INBOUND_TOKEN,
     },
   },
 });

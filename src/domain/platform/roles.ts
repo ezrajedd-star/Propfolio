@@ -29,6 +29,10 @@ export const PLATFORM_PERMISSIONS = [
   "pipeline.manage",
   "tickets.view",
   "tickets.manage",
+  /** The console inbox: read email to any @propfolioph.com address. */
+  "inbox.view",
+  /** Reply, write new emails, mark done or spam. */
+  "inbox.manage",
   "help.manage",
   "approvals.view",
   "approvals.decide",
@@ -51,6 +55,7 @@ const VIEW: PlatformPermission[] = [
   "accounts.view",
   "pipeline.view",
   "tickets.view",
+  "inbox.view",
   "approvals.view",
   "billing.view",
   "agents.view",
@@ -62,6 +67,7 @@ const SUPPORT: PlatformPermission[] = [
   "accounts.support",
   "pipeline.manage",
   "tickets.manage",
+  "inbox.manage",
   "help.manage",
   "health.manage",
   "data.export",
