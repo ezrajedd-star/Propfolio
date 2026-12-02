@@ -2,58 +2,65 @@
 @import "tw-animate-css";
 
 /*
- * Propfolio design tokens.
- * Calm neutral surfaces with a single teal accent. Light theme by default.
- * All text/background pairs below meet WCAG 2.1 AA (4.5:1) for normal text.
+ * Propfolio design tokens: the "Talaan" brand (docs/brand/talaan.md).
+ * Ledger green with a gold accent on warm paper. Light theme.
+ * Every text/background pair below meets WCAG 2.1 AA (4.5:1) for normal text. The gold
+ * (--brand-gold) and the brand warning amber are for shapes and fills only, never for text.
  */
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.985 0.002 197);
-  --foreground: oklch(0.2 0.012 230);
+  /* Brand */
+  --brand-green: #1e5b3f;
+  --brand-gold: #b07d2b;
 
-  --card: oklch(1 0 0);
+  --background: #f5f3ec;
+  --foreground: #18221e;
+
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
 
-  /* Brand accent: teal. Placeholder until brand colours are supplied. */
-  --primary: oklch(0.48 0.09 192);
-  --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.95 0.03 190);
+  --primary: #1e5b3f;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e4eee8;
 
-  --secondary: oklch(0.955 0.005 220);
-  --secondary-foreground: oklch(0.25 0.012 230);
+  --secondary: #eeebe2;
+  --secondary-foreground: #18221e;
 
-  --muted: oklch(0.96 0.004 220);
-  --muted-foreground: oklch(0.45 0.015 230);
+  --muted: #eeebe2;
+  --muted-foreground: #5c655f;
 
-  --accent: oklch(0.95 0.02 190);
-  --accent-foreground: oklch(0.3 0.06 195);
+  --accent: #e4eee8;
+  --accent-foreground: #174a33;
 
-  --destructive: oklch(0.52 0.19 27);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive: #b3362b;
+  --destructive-foreground: #ffffff;
 
   /* Status colours — always paired with a label or icon in the UI. */
-  --success: oklch(0.5 0.12 150);
-  --success-soft: oklch(0.95 0.04 150);
-  --warning: oklch(0.5 0.12 70);
-  --warning-soft: oklch(0.96 0.05 85);
-  --danger: oklch(0.52 0.19 27);
-  --danger-soft: oklch(0.96 0.03 25);
-  --neutral-status: oklch(0.48 0.01 230);
-  --neutral-soft: oklch(0.95 0.004 230);
+  --success: #276b44;
+  --success-soft: #e3f1e8;
+  --warning: #8a5d0e;
+  --warning-soft: #fbf0d9;
+  --danger: #b3362b;
+  --danger-soft: #fbe7e4;
+  --info: #2c64a8;
+  --info-soft: #e6eef8;
+  --neutral-status: #5c655f;
+  --neutral-soft: #efede6;
 
-  --border: oklch(0.91 0.006 220);
-  --input: oklch(0.82 0.01 220);
-  --ring: oklch(0.55 0.1 192);
+  --border: #e2ded3;
+  --input: #c9c4b6;
+  --ring: #1e5b3f;
 
-  --sidebar: oklch(1 0 0);
+  --sidebar: #ffffff;
   --sidebar-foreground: var(--foreground);
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "IBM Plex Serif", ui-serif, Georgia, "Times New Roman", serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -77,6 +84,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand-green: var(--brand-green);
+  --color-brand-gold: var(--brand-gold);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -103,16 +114,22 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
   }
   /* Clearly visible keyboard focus everywhere. */
   :focus-visible {
     @apply outline-ring outline-2 outline-offset-2;
   }
+  /* Headings in IBM Plex Serif (the brand); body text in IBM Plex Sans. */
   h1,
   h2,
   h3 {
     @apply tracking-tight;
+    font-family: var(--font-serif);
+    font-weight: 600;
+  }
+  /* Peso amounts and dates line up in tables. */
+  table {
+    font-variant-numeric: tabular-nums;
   }
 }
 

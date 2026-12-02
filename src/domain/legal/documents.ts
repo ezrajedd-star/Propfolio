@@ -2,7 +2,7 @@
  * The legal documents people accept, and their current versions. To publish a new version:
  * change its `version` here (and the text of its page). Everyone is asked to accept it at their
  * next sign-in; what each person accepted, and when, is kept in LegalAcceptance.
- * The text itself is a placeholder until the lawyer supplies it.
+ * The text is in texts.ts.
  */
 export const LEGAL_DOCUMENTS = ["TERMS", "PRIVACY", "DPA"] as const;
 export type LegalDocumentName = (typeof LEGAL_DOCUMENTS)[number];
@@ -11,9 +11,9 @@ export const LEGAL_INFO: Record<
   LegalDocumentName,
   { title: string; path: string; version: string }
 > = {
-  TERMS: { title: "Terms of Service", path: "/legal/terms", version: "2026-11-07" },
-  PRIVACY: { title: "Privacy Policy", path: "/legal/privacy", version: "2026-11-07" },
-  DPA: { title: "Data Processing Agreement", path: "/legal/dpa", version: "2026-11-07" },
+  TERMS: { title: "Terms of Service", path: "/legal/terms", version: "2026-12-02" },
+  PRIVACY: { title: "Privacy Policy", path: "/legal/privacy", version: "2026-12-02" },
+  DPA: { title: "Data Processing Agreement", path: "/legal/dpa", version: "2026-12-02" },
 };
 
 export interface Acceptance {

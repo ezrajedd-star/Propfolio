@@ -22,7 +22,7 @@ export default async function ContactPage({
   searchParams: Promise<{ plan?: string }>;
 }) {
   const enterprise = (await searchParams).plan === "enterprise";
-  const email = env().SUPPORT_EMAIL ?? "[TO SUPPLY: support email (SUPPORT_EMAIL setting)]";
+  const email = env().SUPPORT_EMAIL ?? null;
   const details: [string, React.ReactNode][] = SHOW_ON_SITE.companyDetails
     ? [
         ["Business name", COMPANY.legalName],

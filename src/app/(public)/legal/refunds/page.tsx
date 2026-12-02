@@ -7,8 +7,8 @@ import { GRACE_DAYS } from "@/domain/subscription/subscription";
 export const metadata: Metadata = { title: "Refunds and cancellation" };
 
 /**
- * How cancelling works is a fact of the product (written here). Whether and when money is refunded
- * is a business and legal decision: it stays marked for the lawyer.
+ * How cancelling works is a fact of the product. The refund rule is the founder's (soft launch,
+ * 2 Dec 2026): no refunds for a started month; charges made in error or twice are refunded.
  */
 export default function RefundsPage() {
   return (
@@ -47,10 +47,14 @@ export default function RefundsPage() {
       </section>
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Refunds</h2>
-        <div className="border-warning bg-warning-soft text-warning rounded-lg border p-4 font-medium">
-          [LAWYER TO SUPPLY] When payments are refunded (for example a charge made in error, or a
-          duplicate payment), how to ask, and how long it takes.
-        </div>
+        <p>
+          A month that has already started isn&apos;t refunded: when you cancel or downgrade, you
+          keep what you paid for until the end of that month.
+        </p>
+        <p>
+          If you were charged by mistake or twice for the same month, contact us and we&apos;ll
+          refund that charge in full to the way you paid, usually within 14 days.
+        </p>
       </section>
       <p>
         Questions?{" "}

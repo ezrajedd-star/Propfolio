@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { LEGAL_DOCUMENTS, LEGAL_INFO, type LegalDocumentName } from "@/domain/legal/documents";
 import { formatIsoDate } from "@/domain/time/manila";
 import { COMPANY, SUB_PROCESSORS } from "@/domain/legal/company";
+import { LEGAL_TEXTS } from "@/domain/legal/texts";
 import { env } from "@/server/env";
 
 const BY_SLUG: Record<string, LegalDocumentName> = Object.fromEntries(
@@ -32,9 +33,17 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
     <article className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-semibold">{info.title}</h1>
       <p className="text-muted-foreground mt-2">Version of {formatIsoDate(info.version)}</p>
-      <div className="border-warning bg-warning-soft text-warning mt-8 rounded-lg border p-4 font-medium">
-        [LAWYER TO SUPPLY] The full text of the {info.title} will appear here.
-      </div>
+      <p className="mt-6 text-lg">{LEGAL_TEXTS[d].intro}</p>
+      {LEGAL_TEXTS[d].sections.map((sec, i) => (
+        <section key={sec.heading} aria-labelledby={`s${i}`} className="mt-8 space-y-3">
+          <h2 id={`s${i}`} className="text-xl font-semibold">
+            {sec.heading}
+          </h2>
+          {sec.paragraphs.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
+      ))}
       <section aria-labelledby="who" className="mt-8">
         <h2 id="who" className="text-xl font-semibold">
           Who we are
@@ -42,17 +51,24 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
         <dl className="mt-3 divide-y rounded-xl border">
           {(
             [
-              ["Provider", `${COMPANY.legalName} (${COMPANY.tradeName})`],
+              [
+                "Provider",
+                COMPANY.legalName
+                  ? `${COMPANY.legalName} (${COMPANY.tradeName})`
+                  : COMPANY.tradeName,
+              ],
               ["Address", COMPANY.address],
-              ["Contact", env().SUPPORT_EMAIL ?? "[TO SUPPLY: support email]"],
-              ...(d === "PRIVACY" ? [["Where data is kept", COMPANY.dataHosting]] : []),
-            ] as [string, string][]
-          ).map(([label, value]) => (
-            <div key={label} className="grid gap-1 p-3 sm:grid-cols-3">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="sm:col-span-2">{value}</dd>
-            </div>
-          ))}
+              ["Contact", env().SUPPORT_EMAIL ?? null],
+              ["Where data is kept", COMPANY.dataHosting],
+            ] as [string, string | null][]
+          )
+            .filter((row): row is [string, string] => Boolean(row[1]))
+            .map(([label, value]) => (
+              <div key={label} className="grid gap-1 p-3 sm:grid-cols-3">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="sm:col-span-2">{value}</dd>
+              </div>
+            ))}
         </dl>
       </section>
       {d === "PRIVACY" || d === "DPA" ? (
@@ -63,12 +79,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
           <ul className="mt-3 divide-y rounded-xl border">
             {SUB_PROCESSORS.map((p) => (
               <li key={p.name} className="grid gap-1 p-3 sm:grid-cols-3">
-                <span className="font-medium">
-                  {p.name}
-                  {p.note ? (
-                    <span className="text-warning block text-sm font-medium">{p.note}</span>
-                  ) : null}
-                </span>
+                <span className="font-medium">{p.name}</span>
                 <span className="sm:col-span-2">{p.purpose}</span>
               </li>
             ))}

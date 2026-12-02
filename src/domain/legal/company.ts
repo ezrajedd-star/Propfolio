@@ -1,22 +1,28 @@
 /**
  * Propfolio's own business details, shown on the public pages (Contact, the policies, the footer).
- * ONE place to fill in: anything still marked "[TO SUPPLY …]" shows exactly that on the site, so
- * nothing is invented. The contact email comes from SUPPORT_EMAIL (server setting).
+ * ONE place to fill in. A detail left as null isn't shown anywhere (soft launch): fill it in and it
+ * appears. The contact email comes from SUPPORT_EMAIL (server setting).
  */
-export const TO_SUPPLY = "[TO SUPPLY";
-
-export const COMPANY = {
-  tradeName: "Propfolio",
+export const COMPANY: {
+  tradeName: string;
   /** As registered with DTI or SEC. */
-  legalName: "[TO SUPPLY: registered business name]",
+  legalName: string | null;
   /** DTI/SEC registration and BIR TIN, once issued. */
-  registration: "[TO SUPPLY: DTI/SEC registration number and TIN]",
-  address: "[TO SUPPLY: business address]",
-  phone: "[TO SUPPLY: contact phone number]",
+  registration: string | null;
+  address: string | null;
+  phone: string | null;
+  hours: string;
+  /** Where the data is kept, for the Privacy Policy. */
+  dataHosting: string;
+} = {
+  tradeName: "Propfolio",
+  legalName: null,
+  registration: null,
+  address: null,
+  phone: null,
   hours: "Monday to Friday, 9:00 AM to 6:00 PM (Philippine time), except public holidays",
-  /** Where the data is kept, for the Privacy Policy (owner's decision 5 in the launch brief). */
-  dataHosting: "[TO SUPPLY: where the data is hosted, e.g. the provider and country]",
-} as const;
+  dataHosting: "DigitalOcean's data centre in Singapore",
+};
 
 /**
  * Companies that process customers' data for us, shown on the Privacy Policy and DPA pages.
@@ -31,7 +37,6 @@ export const SUB_PROCESSORS: { name: string; purpose: string; note?: string }[] 
     name: "Anthropic",
     purpose:
       "AI assistance for support replies and sales follow-ups. Personal details are masked first, tenant records are never sent, and the conversation history is deleted after 30 days.",
-    note: "[LAWYER TO CONFIRM]",
   },
 ];
 
@@ -45,7 +50,7 @@ export const PUBLIC_PAGES = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
-/** True when a detail hasn't been filled in yet (for the launch checklist). */
+/** True when a detail hasn't been filled in yet. */
 export function isPlaceholder(value: string | null | undefined): boolean {
-  return !value || value.startsWith(TO_SUPPLY);
+  return !value;
 }

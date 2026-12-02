@@ -57,7 +57,7 @@ export function TicketReplyEmail({
           style={{
             ...textStyle,
             whiteSpace: "pre-wrap",
-            borderLeft: "3px solid #e3e8ea",
+            borderLeft: "3px solid #E2DED3",
             paddingLeft: 12,
           }}
         >

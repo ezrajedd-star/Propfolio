@@ -35,14 +35,14 @@ export function DigestEmail({
         Open a lease to renew it, or mark the reminder as handled to stop further emails about it.
       </Text>
       {items.map((i) => (
-        <Section key={i.leaseId} style={{ borderTop: "1px solid #e3e8ea", padding: "14px 0" }}>
+        <Section key={i.leaseId} style={{ borderTop: "1px solid #E2DED3", padding: "14px 0" }}>
           <Text style={{ ...textStyle, margin: "0 0 4px", fontWeight: 700 }}>
             {i.tenantName} · {i.unitLabel}, {i.buildingName}
           </Text>
           <Text style={{ ...textStyle, margin: "0 0 4px" }}>
             {i.timeLeft} · {i.refNo}
           </Text>
-          <Text style={{ ...textStyle, margin: "0 0 10px", color: "#5b6670", fontSize: 15 }}>
+          <Text style={{ ...textStyle, margin: "0 0 10px", color: "#5C655F", fontSize: 15 }}>
             {i.reason}
           </Text>
           <Button href={i.url} style={{ ...buttonStyle, padding: "8px 14px", fontSize: 15 }}>
@@ -51,7 +51,7 @@ export function DigestEmail({
         </Section>
       ))}
       {overdue && overdue.count > 0 ? (
-        <Section style={{ borderTop: "1px solid #e3e8ea", paddingTop: 14 }}>
+        <Section style={{ borderTop: "1px solid #E2DED3", paddingTop: 14 }}>
           <Text style={{ ...textStyle, fontWeight: 700, margin: "0 0 4px" }}>Overdue payments</Text>
           <Text style={textStyle}>
             {overdue.count} overdue charge{overdue.count === 1 ? "" : "s"}, {overdue.totalLabel} in
@@ -59,7 +59,7 @@ export function DigestEmail({
           </Text>
         </Section>
       ) : null}
-      <Text style={{ ...textStyle, fontSize: 14, color: "#5b6670", marginTop: 16 }}>
+      <Text style={{ ...textStyle, fontSize: 14, color: "#5C655F", marginTop: 16 }}>
         All leases: <a href={leasesUrl}>{leasesUrl}</a>
       </Text>
     </EmailLayout>

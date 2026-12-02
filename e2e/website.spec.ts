@@ -97,6 +97,11 @@ test("unfinished parts are hidden until launch-ready", async ({ page }) => {
   // Contact: no placeholder business details.
   await page.goto("/contact");
   await expect(page.getByText(/TO SUPPLY/)).toHaveCount(0);
+  // Legal pages: full text, no placeholders.
+  for (const path of ["/legal/terms", "/legal/privacy", "/legal/dpa", "/legal/refunds"]) {
+    await page.goto(path);
+    await expect(page.getByText(/\[(LAWYER|TO SUPPLY|PLACEHOLDER)/)).toHaveCount(0);
+  }
 });
 
 test("Enterprise: talk to us, with the form ready", async ({ page }) => {

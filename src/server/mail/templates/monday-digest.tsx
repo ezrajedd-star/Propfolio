@@ -60,7 +60,7 @@ export function MondayDigestEmail({
               <tr key={r.label}>
                 <td style={cell}>{r.label}</td>
                 <td style={{ ...cell, textAlign: "right", fontWeight: 700 }}>{r.now}</td>
-                <td style={{ ...cell, textAlign: "right", color: "#667085", paddingLeft: 12 }}>
+                <td style={{ ...cell, textAlign: "right", color: "#5C655F", paddingLeft: 12 }}>
                   {r.change ?? ""}
                 </td>
               </tr>

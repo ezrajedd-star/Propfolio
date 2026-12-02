@@ -1,7 +1,7 @@
 import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "@react-email/components";
 import type { ReactNode } from "react";
 
-export const BRAND = "#0f766e";
+export const BRAND = "#1E5B3F";
 
 export function EmailLayout({
   preview,
@@ -18,8 +18,8 @@ export function EmailLayout({
       <Preview>{preview}</Preview>
       <Body
         style={{
-          backgroundColor: "#f5f7f8",
-          fontFamily: "Inter, Segoe UI, Arial, sans-serif",
+          backgroundColor: "#F5F3EC",
+          fontFamily: "IBM Plex Sans, Segoe UI, Arial, sans-serif",
           margin: 0,
         }}
       >
@@ -32,13 +32,13 @@ export function EmailLayout({
               backgroundColor: "#ffffff",
               borderRadius: 12,
               padding: "24px",
-              border: "1px solid #e3e8ea",
+              border: "1px solid #E2DED3",
             }}
           >
             {children}
           </Section>
-          <Hr style={{ borderColor: "#e3e8ea", margin: "24px 0 12px" }} />
-          <Text style={{ fontSize: 13, color: "#5b6670", margin: 0 }}>
+          <Hr style={{ borderColor: "#E2DED3", margin: "24px 0 12px" }} />
+          <Text style={{ fontSize: 13, color: "#5C655F", margin: 0 }}>
             This is an automatic message from Propfolio. Please don&apos;t reply to it.
           </Text>
         </Container>
@@ -47,7 +47,7 @@ export function EmailLayout({
   );
 }
 
-export const textStyle = { fontSize: 16, lineHeight: "24px", color: "#1d2830", margin: "0 0 16px" };
+export const textStyle = { fontSize: 16, lineHeight: "24px", color: "#18221E", margin: "0 0 16px" };
 
 export const buttonStyle = {
   backgroundColor: BRAND,

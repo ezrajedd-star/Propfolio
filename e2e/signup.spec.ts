@@ -101,5 +101,6 @@ test("the legal pages are public", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Data Processing Agreement" }),
   ).toBeVisible();
-  await expect(page.getByText("[LAWYER TO SUPPLY]")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Security incidents" })).toBeVisible();
+  await expect(page.getByText(/\[(LAWYER|TO SUPPLY)/)).toHaveCount(0);
 });

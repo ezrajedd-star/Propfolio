@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { BRAND_COLOURS, SYMBOL_P, SYMBOL_SQUARE, SYMBOL_VIEWBOX } from "@/components/brand/symbol";
 import { VALUE_PROPOSITION } from "@/domain/marketing/content";
 
 /** The card shown when a website page is shared on Facebook, Viber, LinkedIn and others. */
@@ -17,28 +18,16 @@ export default function OpenGraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px 80px",
-        background: "linear-gradient(135deg, #0f766e 0%, #115e59 60%, #134e4a 100%)",
+        background: BRAND_COLOURS.green,
         color: "white",
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <div
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 16,
-            background: "white",
-            color: "#0f766e",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 40,
-            fontWeight: 700,
-          }}
-        >
-          P
-        </div>
+        <svg viewBox={SYMBOL_VIEWBOX} width={52} height={64}>
+          <path d={SYMBOL_P} fill="#FFFFFF" fillRule="evenodd" />
+          <rect {...SYMBOL_SQUARE} fill={BRAND_COLOURS.gold} />
+        </svg>
         <div style={{ fontSize: 40, fontWeight: 700 }}>Propfolio</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

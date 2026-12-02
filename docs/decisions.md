@@ -921,3 +921,17 @@ playbooks/, evals/}`, changed only by pull request, published with `pnpm agent:s
   registration, phone and address, and the email until `SUPPORT_EMAIL` is set. Switch each on
   when its content is in. The legal pages keep their "[TO SUPPLY]" business details, which the
   payment partner and the lawyer need filled in before launch.
+
+## 49. Brand "Talaan"; soft launch without placeholders (2 Dec 2026)
+
+- The founder chose the **Talaan** direction: ledger-line P with a gold checked square, green
+  `#1E5B3F`, gold `#B07D2B`, IBM Plex Serif headings and IBM Plex Sans text
+  (`docs/brand/talaan.md`). Applied to the app, website, console, emails, browser and phone icons
+  and the sharing image. Inter was removed.
+- **Nothing on the site says "[TO SUPPLY]" or "[LAWYER …]"**: company details not yet known are
+  `null` and simply not shown; data hosting is stated (DigitalOcean, Singapore).
+- **Legal text for the soft launch**: plain-language Terms, Privacy Policy and DPA written from
+  how Propfolio actually works (`src/domain/legal/texts.ts`), version 2 Dec 2026, so everyone
+  accepts them at their next sign-in. Refunds: a started month isn't refunded; charges made in
+  error or twice are refunded in full, usually within 14 days. **A lawyer should review all four
+  before a wider launch.**
