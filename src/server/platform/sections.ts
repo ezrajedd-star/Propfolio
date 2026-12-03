@@ -6,6 +6,7 @@ export const ENABLED_SECTIONS: readonly string[] = [
   "/platform",
   "/platform/accounts",
   "/platform/pipeline",
+  "/platform/inbox",
   "/platform/tickets",
   "/platform/approvals",
   "/platform/payments",

@@ -139,7 +139,9 @@ test("Today shows the numbers; the menu has the console sections", async ({ page
     },
   });
   expect(inbound.status()).toBe(200);
-  await page.goto("/platform/inbox");
+  // Reached from the menu, as staff would.
+  await page.getByRole("link", { name: "Inbox", exact: true }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
   await axe(page, "Inbox");
   await page.getByRole("link", { name: /Do you import from Excel\?/ }).click();
   await expect(page.getByText("Hello, can I bring my lease spreadsheet?")).toBeVisible();
