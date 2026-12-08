@@ -21,7 +21,7 @@ export function PlanPicker() {
   const r = recommendPlan(units, users, { payments });
 
   return (
-    <div className="bg-card grid gap-8 rounded-3xl border p-6 shadow-sm sm:p-8 lg:grid-cols-[1.2fr_1fr]">
+    <div className="bg-card grid gap-8 rounded-lg border p-6 shadow-sm sm:p-8 lg:grid-cols-[1.2fr_1fr]">
       <div className="space-y-8">
         <div>
           <div className="flex items-baseline justify-between gap-4">
@@ -74,7 +74,7 @@ export function PlanPicker() {
 
       <div
         aria-live="polite"
-        className="bg-primary-soft flex flex-col justify-center rounded-2xl p-6 text-center"
+        className="bg-primary-soft flex flex-col justify-center rounded-lg p-6 text-center"
       >
         <p className="text-primary flex items-center justify-center gap-2 font-semibold">
           <Sparkles className="size-4" aria-hidden /> We suggest

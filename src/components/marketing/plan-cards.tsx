@@ -25,14 +25,14 @@ export function PlanCards({ highlight }: { highlight?: PlanName }) {
           <li key={p}>
             <div
               className={cn(
-                "bg-card relative flex h-full flex-col rounded-2xl border p-6 transition-all",
+                "bg-card relative flex h-full flex-col rounded-lg border p-6 transition-all",
                 featured && "border-primary border-2",
-                picked && "ring-primary/30 shadow-lg ring-4",
+                picked && "ring-primary/30 ring-2",
               )}
             >
               {featured ? (
-                <span className="bg-primary text-primary-foreground absolute -top-3 left-6 rounded-full px-3 py-0.5 text-sm font-semibold">
-                  Most popular
+                <span className="bg-primary text-primary-foreground absolute -top-3 left-6 rounded-sm px-3 py-0.5 text-sm font-semibold">
+                  Recommended
                 </span>
               ) : null}
               <h3 className="text-xl font-semibold">{c.label}</h3>

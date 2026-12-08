@@ -170,13 +170,6 @@ export const SEGMENTS = [
 ];
 
 /** Facts only: no invented numbers. */
-export const FACTS = [
-  { value: "6:00 AM", label: "Your daily reminder email" },
-  { value: `${TRIAL_DAYS} days`, label: "Free Premium trial, no card" },
-  { value: `${PLAN_CONFIG.FREE.units} units`, label: "Free, for as long as you like" },
-  { value: "₱0.00", label: "Rounding errors in your rent schedules" },
-];
-
 export interface FaqItem {
   q: string;
   a: string;

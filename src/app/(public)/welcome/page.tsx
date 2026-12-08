@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Quote } from "lucide-react";
+import { ArrowRight, Quote } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -7,11 +7,9 @@ import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqList } from "@/components/marketing/faq-list";
 import { PlanCards } from "@/components/marketing/plan-cards";
 import { ProductPreview } from "@/components/marketing/product-preview";
-import { Reveal } from "@/components/marketing/reveal";
-import { PlaceholderBadge, Section } from "@/components/marketing/section";
+import { Eyebrow, PlaceholderBadge, Section } from "@/components/marketing/section";
 import { Button } from "@/components/ui/button";
 import {
-  FACTS,
   FAQ,
   HOW_IT_WORKS,
   SEGMENTS,
@@ -21,6 +19,13 @@ import {
 } from "@/domain/marketing/content";
 import { SEGMENT_PAGES } from "@/domain/marketing/pages";
 import { PLANS, PLAN_CONFIG } from "@/domain/plans/plans";
+import { UNIT_TYPE_REMINDER_DEFAULTS } from "@/domain/reminders/config";
+
+/** "180, 120, 90, 60 and 30 days" */
+function daysList(days: number[]): string {
+  if (days.length < 2) return `${days.join("")} days`;
+  return `${days.slice(0, -1).join(", ")} and ${days.at(-1)} days`;
+}
 
 export const metadata: Metadata = {
   title: { absolute: "Propfolio · Never miss a lease renewal again" },
@@ -53,16 +58,10 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
       />
       {/* Hero: the promise, the action, and the product */}
-      <section className="relative overflow-hidden px-4 pt-14 pb-16 sm:pt-20">
-        <div
-          aria-hidden
-          className="from-primary-soft pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-gradient-to-b to-transparent"
-        />
+      <section className="border-b px-4 pt-12 pb-16 sm:pt-20">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="bg-card text-primary inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold">
-              {V.eyebrow}
-            </p>
+            <Eyebrow>{V.eyebrow}</Eyebrow>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
               {V.headline}
             </h1>
@@ -77,28 +76,10 @@ export default function HomePage() {
                 <Link href="/contact#demo">{V.secondaryCta}</Link>
               </Button>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2">
-              {V.proof.map((p) => (
-                <li key={p} className="text-muted-foreground flex items-center gap-1.5">
-                  <Check className="text-primary size-4" aria-hidden /> {p}
-                </li>
-              ))}
-            </ul>
+            <p className="text-muted-foreground mt-6">{V.proof.join(" · ")}</p>
           </div>
           <ProductPreview />
         </div>
-      </section>
-
-      {/* Facts strip */}
-      <section aria-label="Propfolio in numbers" className="border-y px-4 py-10">
-        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 lg:grid-cols-4">
-          {FACTS.map((f, i) => (
-            <Reveal key={f.label} delay={i * 80} className="flex flex-col-reverse">
-              <dt className="text-muted-foreground">{f.label}</dt>
-              <dd className="text-3xl font-semibold tracking-tight sm:text-4xl">{f.value}</dd>
-            </Reveal>
-          ))}
-        </dl>
       </section>
 
       {/* The problem, in one line */}
@@ -115,19 +96,20 @@ export default function HomePage() {
       <Section
         className="bg-muted/40"
         eyebrow="How it works"
-        title="Up and running this afternoon."
-        lead="No installation, no training course. If you can use a spreadsheet, you can use Propfolio."
+        title="Three steps, most of them done for you."
+        lead="Nothing to install and no training course. If you can use a spreadsheet, you can use Propfolio."
       >
-        <ol className="grid gap-4 md:grid-cols-3">
-          {HOW_IT_WORKS.map((s, i) => (
-            <li key={s.step}>
-              <Reveal delay={i * 100} className="bg-card h-full rounded-2xl border p-6">
-                <span className="bg-primary text-primary-foreground inline-flex size-10 items-center justify-center rounded-full text-lg font-semibold">
-                  {s.step}
-                </span>
-                <h3 className="mt-4 text-xl font-semibold">{s.title}</h3>
-                <p className="text-muted-foreground mt-2">{s.text}</p>
-              </Reveal>
+        <ol className="grid border-t md:grid-cols-3">
+          {HOW_IT_WORKS.map((s) => (
+            <li
+              key={s.step}
+              className="border-b py-6 md:border-b-0 md:border-l md:px-6 md:first:border-l-0 md:first:pl-0"
+            >
+              <span className="text-primary font-serif text-5xl font-semibold tabular-nums">
+                {s.step}
+              </span>
+              <h3 className="mt-3 text-xl font-semibold">{s.title}</h3>
+              <p className="text-muted-foreground mt-2">{s.text}</p>
             </li>
           ))}
         </ol>
@@ -136,25 +118,34 @@ export default function HomePage() {
       {/* Who it's for */}
       <Section
         eyebrow="Who it's for"
-        title="Made for every kind of lease."
-        lead="Different properties need different warnings. Propfolio sets lead times by property type, so a warehouse gets six months' notice and an apartment gets sixty days."
+        title="A warehouse needs more warning than an apartment."
+        lead="Propfolio sets reminder lead times by property type, so each lease gets the warning it needs. You can change them for any unit."
       >
-        <div className="grid gap-4 md:grid-cols-3">
-          {SEGMENTS.map((s, i) => (
-            <Reveal key={s.title} delay={i * 80}>
-              <Link
-                href={`/for/${SEGMENT_PAGES[i]!.slug}`}
-                className="hover:border-primary/40 flex h-full flex-col rounded-2xl border p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0"
-              >
-                <h3 className="text-xl font-semibold">{s.title}</h3>
-                <p className="text-muted-foreground mt-2 flex-1">{s.text}</p>
-                <span className="text-primary mt-4 inline-flex items-center gap-1 font-semibold">
-                  Learn more <ArrowRight className="size-4" aria-hidden />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
+        <ul className="border-t">
+          {SEGMENTS.map((seg, i) => {
+            const page = SEGMENT_PAGES[i]!;
+            const days = UNIT_TYPE_REMINDER_DEFAULTS[page.unitType]!.leadDays;
+            return (
+              <li key={seg.title} className="border-b">
+                <Link
+                  href={`/for/${page.slug}`}
+                  className="group hover:bg-card grid gap-2 py-6 transition-colors md:grid-cols-[1fr_1.3fr_auto] md:items-center md:gap-8 md:px-4"
+                >
+                  <h3 className="text-xl font-semibold">{seg.title}</h3>
+                  <div>
+                    <p className="text-muted-foreground">{seg.text}</p>
+                    <p className="mt-1 font-medium">Reminders {daysList(days)} before the end</p>
+                  </div>
+                  <span className="text-primary inline-flex items-center gap-1 font-semibold group-hover:underline">
+                    Learn more
+                    <span className="sr-only"> about {seg.title.toLowerCase()} leases</span>
+                    <ArrowRight className="size-4" aria-hidden />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </Section>
 
       {/* Customer stories: hidden until real ones are supplied (SHOW_ON_SITE). */}
@@ -166,7 +157,7 @@ export default function HomePage() {
         >
           <div className="grid gap-4 md:grid-cols-3">
             {STORIES.map((s) => (
-              <figure key={s.slug} className="bg-card flex h-full flex-col rounded-2xl border p-6">
+              <figure key={s.slug} className="bg-card flex h-full flex-col rounded-lg border p-6">
                 <div className="mb-3 flex items-center justify-between">
                   <Quote className="text-primary size-6" aria-hidden />
                   {s.placeholder ? <PlaceholderBadge /> : null}
@@ -208,7 +199,7 @@ export default function HomePage() {
       </Section>
 
       {/* FAQ */}
-      <Section eyebrow="Questions" title="Good questions, plain answers." className="pt-0">
+      <Section eyebrow="Questions" title="What people ask before they start" className="pt-0">
         <div className="max-w-3xl">
           <FaqList items={FAQ.filter((_, i) => [0, 1, 3, 4, 7].includes(i))} />
           <Link

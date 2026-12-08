@@ -26,9 +26,7 @@ export function Section({
         {title ? (
           <div className={cn("mb-10 max-w-2xl", center && "mx-auto text-center")}>
             {eyebrow ? (
-              <p className="text-primary mb-2 text-sm font-semibold tracking-wide uppercase">
-                {eyebrow}
-              </p>
+              <Eyebrow className={cn("mb-3", center && "justify-center")}>{eyebrow}</Eyebrow>
             ) : null}
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
             {lead ? <p className="text-muted-foreground mt-4 text-lg">{lead}</p> : null}
@@ -37,6 +35,19 @@ export function Section({
         {children}
       </div>
     </section>
+  );
+}
+
+/**
+ * The small label above a heading: the gold square from the logo (a checked ledger entry), then
+ * the words in sentence case.
+ */
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn("text-muted-foreground flex items-center gap-2 font-medium", className)}>
+      <span aria-hidden className="bg-brand-gold size-2.5 shrink-0" />
+      {children}
+    </p>
   );
 }
 

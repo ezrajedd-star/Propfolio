@@ -35,14 +35,14 @@ export function ProductPreview({ className }: { className?: string }) {
 
   return (
     <figure
-      className={cn("bg-card rounded-2xl border shadow-xl shadow-black/5", className)}
+      className={cn(
+        "bg-card rounded-lg border shadow-[0_1px_0_var(--border),0_12px_32px_-16px_rgb(24_34_30/0.25)]",
+        className,
+      )}
       aria-label="A preview of Propfolio, with sample data"
     >
       <div className="flex items-center gap-2 border-b px-4 py-3">
-        <span aria-hidden className="size-3 rounded-full bg-red-300" />
-        <span aria-hidden className="size-3 rounded-full bg-amber-300" />
-        <span aria-hidden className="size-3 rounded-full bg-green-300" />
-        <span className="text-muted-foreground ml-2 text-sm">Sample data</span>
+        <span className="text-muted-foreground text-sm">Sample data</span>
       </div>
       <div
         role="tablist"
@@ -152,7 +152,7 @@ function EndingScreen() {
         <Stat label="Occupied" value="92%" />
         <Stat label="Vacant units" value="4" />
       </div>
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-md border">
         {rows.map((r) => (
           <li key={r.unit} className="flex items-center justify-between gap-3 p-3">
             <div className="min-w-0">
@@ -171,7 +171,7 @@ function EndingScreen() {
 
 function EmailScreen() {
   return (
-    <div className="rounded-xl border">
+    <div className="rounded-md border">
       <div className="space-y-1 border-b p-3 text-sm">
         <p>
           <span className="text-muted-foreground">From:</span> Propfolio
@@ -257,7 +257,7 @@ function PaymentsScreen() {
           </div>
         ))}
       </div>
-      <ul className="divide-y rounded-xl border">
+      <ul className="divide-y rounded-md border">
         {[
           ["Santos Trading", "₱52,500.00", "Paid", "green"],
           ["M. Reyes", "₱12,500.00", "31 days late", "red"],
@@ -285,7 +285,7 @@ function PaymentsScreen() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border p-3">
+    <div className="rounded-md border p-3">
       <p className="text-2xl font-semibold">{value}</p>
       <p className="text-muted-foreground text-xs leading-tight">{label}</p>
     </div>

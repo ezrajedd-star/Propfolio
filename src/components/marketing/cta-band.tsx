@@ -14,14 +14,12 @@ export function CtaBand({
 }) {
   return (
     <section className="px-4 pb-20">
-      <div className="bg-primary text-primary-foreground relative mx-auto max-w-6xl overflow-hidden rounded-3xl px-6 py-14 text-center sm:px-12">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/10 blur-2xl"
-        />
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
-        <p className="mx-auto mt-3 max-w-xl text-lg opacity-90">{text}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+      <div className="bg-primary text-primary-foreground mx-auto grid max-w-6xl gap-8 rounded-lg px-6 py-12 sm:px-12 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
+          <p className="mt-3 max-w-xl text-lg opacity-90">{text}</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
           <Button asChild size="lg" variant="secondary">
             <Link href="/signup">
               {VALUE_PROPOSITION.primaryCta} <ArrowRight aria-hidden />

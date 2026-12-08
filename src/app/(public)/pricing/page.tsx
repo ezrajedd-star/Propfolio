@@ -68,7 +68,12 @@ export default function PricingPage() {
       </Section>
 
       <Section eyebrow="Compare" title="Everything, side by side.">
-        <div className="relative overflow-x-auto rounded-2xl border">
+        <div
+          className="relative overflow-x-auto rounded-lg border"
+          tabIndex={0}
+          role="region"
+          aria-label="Plan comparison table (scrolls sideways on small screens)"
+        >
           <table className="w-full min-w-[680px] text-left">
             <caption className="sr-only">What each plan includes</caption>
             <thead className="bg-muted/50">

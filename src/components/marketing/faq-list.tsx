@@ -5,7 +5,7 @@ import type { FaqItem } from "@/domain/marketing/content";
 /** Questions that open in place (works without JavaScript). */
 export function FaqList({ items }: { items: FaqItem[] }) {
   return (
-    <div className="divide-y rounded-2xl border">
+    <div className="divide-y rounded-lg border">
       {items.map((f) => (
         <details key={f.q} className="group">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
